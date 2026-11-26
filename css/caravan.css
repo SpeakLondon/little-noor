@@ -1,0 +1,78 @@
+/* Caravan screens: playful sticker style (periwinkle, coral, mustard, ink outlines) */
+#caravan{
+  --cv-b:#6E7FD6;--cv-bd:#4B59B0;--cv-co:#F4937C;--cv-y:#F5C24C;--cv-cr:#FFF7EA;--cv-ink:#23233A;--cv-l:#E8EBFA;
+  --teal:#4B59B0;--teal2:#6E7FD6;--ink:#23233A;--muted:#6A6C86;--cream:#FFF7EA;--gold:#F5C24C;--clay:#F4937C;
+  --shadow:0 4px 0 #23233A;
+  font-family:"Fredoka",ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;color:#23233A;
+  background:#E8EBFA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%236E7FD6' opacity='.18'%3E%3Ccircle cx='10' cy='12' r='2.5'/%3E%3Ccircle cx='70' cy='40' r='2.5'/%3E%3Ccircle cx='30' cy='86' r='2.5'/%3E%3Ccircle cx='96' cy='100' r='2.5'/%3E%3C/g%3E%3Cpath d='M92 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23F5C24C' opacity='.5'/%3E%3C/svg%3E");
+}
+#caravan *{font-family:inherit}
+#caravan .chud{background:#6E7FD6;border-bottom:3px solid #23233A;box-shadow:none}
+#caravan .chud .iconbtn{background:#FFF7EA;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A}
+#caravan .chud .iconbtn svg{stroke:#23233A}
+#caravan .pill{background:#FFF7EA;border:2.5px solid #23233A;color:#23233A;box-shadow:0 3px 0 #23233A}
+#caravan .pill b{font-weight:700}
+#caravan .pill .coin{box-shadow:inset 0 0 0 2px #23233A}
+#caravan .mbody{padding:18px 16px 44px}
+#caravan .mlead{color:#4A4C66;font-weight:500;font-size:15px}
+#caravan .mlead b{color:#23233A;font-weight:700}
+#caravan .cvh{font-weight:700;font-size:24px;letter-spacing:-.01em;line-height:1.2}
+
+/* buttons */
+#caravan .btn{background:#F5C24C;color:#23233A;border:3px solid #23233A;box-shadow:0 5px 0 #23233A;border-radius:20px;font-weight:700;letter-spacing:.02em}
+#caravan .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #23233A}
+#caravan .btn small{color:#23233A;opacity:.75!important;font-weight:600}
+#caravan .btn.poor,#caravan .btn[disabled],#caravan .btn.cvm-off{background:#D9DAE8;color:#7A7C92;box-shadow:0 5px 0 #23233A}
+#caravan [data-mk]{background:#F4937C!important;color:#23233A!important;box-shadow:0 5px 0 #23233A!important}
+
+/* cards and rows */
+#caravan .scard,#caravan .cvrow,#caravan .cvfact,#caravan .cvm-card,#caravan .cvt-card,#caravan .cvchips span,
+#caravan .cvmap,#caravan .cvm-map{border:2.5px solid #23233A;box-shadow:0 4px 0 #23233A;background:#FFF7EA;border-radius:22px}
+#caravan .cvmap{overflow:hidden}
+#caravan .cvchips span{background:#fff;border-radius:14px;font-weight:600;box-shadow:0 3px 0 #23233A}
+#caravan .cvchips i,#caravan .cvrow i{border:2px solid #23233A;width:14px;height:14px}
+#caravan .cvrow b{font-weight:700}
+#caravan .cvrow button{background:#F5C24C;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A;color:#23233A}
+#caravan .cvrow button:active{transform:translateY(2px);box-shadow:0 1px 0 #23233A}
+
+/* answer buttons */
+#caravan .lopt{background:#fff;border:2.5px solid #23233A;box-shadow:0 4px 0 #23233A;border-radius:18px;font-weight:600;color:#23233A}
+#caravan .lopt:active{transform:translateY(3px);box-shadow:0 1px 0 #23233A}
+#caravan .lopt.right{background:#BFE6C8;box-shadow:0 4px 0 #23233A}
+#caravan .lopt.wrong{background:#FFC9BC;box-shadow:0 4px 0 #23233A}
+#caravan .cvs{color:#6A6C86;font-weight:500}
+
+/* the story card used on the road (event, arrival, question) */
+#caravan .cvx{position:relative;margin-top:18px;padding:30px 18px 18px;background:#FFF7EA;border:3px solid #23233A;border-radius:26px;box-shadow:0 6px 0 #23233A}
+#caravan .cvx-tag{position:absolute;top:-16px;left:18px;padding:5px 14px;border-radius:14px;border:2.5px solid #23233A;background:#F4937C;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;box-shadow:0 3px 0 #23233A}
+#caravan .cvx-tag.y{background:#F5C24C}
+#caravan .cvx-tag.b{background:#6E7FD6;color:#fff}
+#caravan .cvx-ic{position:absolute;top:-30px;right:16px;width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #23233A;box-shadow:0 4px 0 #23233A;display:grid;place-items:center}
+#caravan .cvx-ic svg{width:42px;height:42px}
+#caravan .cvx .cvh{margin:0 70px 8px 0}
+#caravan .cvx .mlead{margin:0 0 16px}
+#caravan .cvx .cvfact{border:0;box-shadow:none;background:transparent;padding:0;margin:0 0 16px;font-size:16px;font-weight:500;line-height:1.5}
+#caravan .cvx-found{display:inline-block;margin:0 0 14px;padding:6px 12px;border-radius:14px;background:#BFE6C8;border:2.5px solid #23233A;font-weight:700}
+
+/* end of the journey */
+#caravan .ldone{background:#FFF7EA;border:3px solid #23233A;border-radius:26px;box-shadow:0 6px 0 #23233A;padding:22px 18px!important;margin-top:16px}
+#caravan .ldone h3{font-weight:700;font-size:24px;margin:0 0 6px}
+#caravan .ldone p{color:#4A4C66;font-weight:500}
+#caravan .ldone .rew{background:#F5C24C;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A;color:#23233A;font-weight:700}
+
+/* route list, map and market plug-ins */
+#caravan .scard svg{background:#FFE3B0;border:2.5px solid #23233A}
+#caravan .scard b{font-weight:700}
+#caravan .cvm-chip{background:#fff;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A;font-weight:700}
+#caravan .cvm-chip.on{background:#6E7FD6;color:#fff;box-shadow:0 3px 0 #23233A}
+#caravan .cvm-var{background:#fff;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A;font-weight:600}
+#caravan .cvm-var.on{background:#FFE3B0;box-shadow:0 3px 0 #23233A}
+#caravan .cvm-t{font-weight:700}
+#caravan .cvt-card{background:#fff}
+#caravan .cvt-act button{background:#F4937C;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A;color:#23233A;font-weight:700}
+#caravan .cvt-act button.buy{background:#F5C24C;box-shadow:0 3px 0 #23233A}
+#caravan .cvt-act button:active{transform:translateY(2px);box-shadow:0 1px 0 #23233A}
+#caravan .cvt-tag{background:#F5C24C;border:2px solid #23233A;color:#23233A}
+#caravan .cvt-want{color:#4A4C66;font-weight:500}
+#caravan .cvt-room{background:#fff;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A}
+#caravan .cvt-ic{border:2.5px solid #23233A}

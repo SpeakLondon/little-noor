@@ -1,0 +1,37 @@
+/* Story mode: same sticker style as the caravan */
+#story{font-family:"Fredoka",ui-rounded,"Nunito",system-ui,sans-serif;color:#23233A;
+  background:#E8EBFA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%236E7FD6' opacity='.18'%3E%3Ccircle cx='10' cy='12' r='2.5'/%3E%3Ccircle cx='70' cy='40' r='2.5'/%3E%3Ccircle cx='30' cy='86' r='2.5'/%3E%3Ccircle cx='96' cy='100' r='2.5'/%3E%3C/g%3E%3Cpath d='M92 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23F5C24C' opacity='.5'/%3E%3C/svg%3E")}
+#story *{font-family:inherit}
+#story .ar{font-family:"Noto Naskh Arabic","Geeza Pro","Segoe UI","Tahoma",serif}
+.st-top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 8px}
+.st-ch{flex:1;min-width:0;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-dots{display:flex;gap:5px;align-items:center}
+.st-dots i{width:9px;height:9px;border-radius:50%;background:#C9CDEB;border:2px solid #23233A}
+.st-dots i.d{background:#6E7FD6}
+.st-dots i.on{background:#F5C24C;width:20px;border-radius:6px}
+.st-skip{padding:6px 12px;border-radius:12px;border:2.5px solid #23233A;background:#FFF7EA;font-weight:600;font-size:13px;box-shadow:0 3px 0 #23233A;color:#23233A}
+#story{overflow:hidden}
+.st-scene{margin:4px 16px 0;flex:none;height:min(112vw,58vh);min-height:220px;border:3px solid #23233A;border-radius:26px;overflow:hidden;box-shadow:0 5px 0 #23233A;background:#A9BBFF;touch-action:manipulation}
+.st-scene svg{display:block;width:100%;height:100%}
+.st-scene text{font-family:"Fredoka",ui-rounded,sans-serif}
+.st-card{margin:18px 16px calc(16px + env(safe-area-inset-bottom));flex:1;min-height:0;display:flex;flex-direction:column;background:#FFF7EA;border:3px solid #23233A;border-radius:26px;box-shadow:0 5px 0 #23233A;padding:18px;overflow-y:auto}
+.st-tx{margin:0 0 16px;font-size:17px;line-height:1.45;font-weight:500;flex:1}
+.st-ar{font-size:24px;text-align:center;margin:0 0 10px;color:#4B59B0;line-height:1.8}
+#story .btn{background:#F5C24C;color:#23233A;border:3px solid #23233A;box-shadow:0 5px 0 #23233A;border-radius:20px;font-weight:700;flex:none}
+#story .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #23233A}
+#story .btn[disabled]{background:#D9DAE8;color:#7A7C92;transform:none;box-shadow:0 5px 0 #23233A}
+.st-pulse{animation:stPulse 1.2s ease-in-out infinite}
+@keyframes stPulse{50%{opacity:.3}}
+.st-bob{animation:stBob 1.4s ease-in-out infinite}
+@keyframes stBob{50%{transform:translateY(-4px)}}
+.st-spin{animation:stSpin 10s linear infinite}
+@keyframes stSpin{to{transform:rotate(360deg)}}
+.st-fade{animation:stFade .6s ease both}
+@keyframes stFade{from{opacity:0}}
+/* on the star page */
+.st-hcard{display:flex;gap:12px;align-items:center;margin:0 16px 10px;width:calc(100% - 32px);padding:12px 14px;border-radius:20px;background:#fff;box-shadow:var(--shadow);text-align:left;color:var(--ink)}
+.st-hcard .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#F5C24C;font-weight:900;flex:none}
+.st-hcard b{display:block;font-weight:900}
+.st-hcard small{color:var(--muted);font-weight:700;font-size:12px}
+.st-hcard[disabled],.st-hcard.off{opacity:.55}
+@media (prefers-reduced-motion:reduce){.st-spin,.st-bob{animation:none}}
