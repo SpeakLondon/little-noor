@@ -97,6 +97,7 @@ function tutTick(c){
 function hintPick(c){
   const free=busy(c)<builders(c),L=c.haram,s=cityStats();
   const ready=(c.ord||[]).findIndex(o=>orderReady(c,o));
+  if(svReady()&&svNeedsOn(c).length)return{t:'Pilgrims are arriving at the Haram. Tap Serve to help them.',k:null};
   if(ready>=0)return{t:'A group of pilgrims can be welcomed. Open the notice board.',open:'O'};
   const rock=Object.keys(c.g).find(k=>c.g[k].t==='rock'&&!c.g[k].end);
   if(free&&rock&&(c.stone||0)<10)return{t:'Clear a rock to get stone for your buildings.',k:rock};

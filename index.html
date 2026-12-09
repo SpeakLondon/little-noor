@@ -482,6 +482,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <div class="cchip" id="cChip"></div>
       <div class="cevent" id="cEvent" hidden></div>
       <div class="cguide" id="cGuide" hidden><i class="noor"></i><p id="cGuideTx"></p><button id="cGuideSay" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#23233A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#23233A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
+      <button class="cserve" id="cServe"><b>Serve</b><small>Pilgrims are coming</small></button>
       <button class="chint" id="cHint" hidden aria-label="Noor shows a next step"><i class="noor"></i></button>
       <div class="cmenu" id="cMenu">
         <button data-m="O"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2" fill="#E8C49A" stroke="#23233A" stroke-width="1.8"/><path d="M8 17v4M16 17v4" stroke="#23233A" stroke-width="1.8"/><path d="M7.5 8.5h9M7.5 12h6" stroke="#23233A" stroke-width="1.6" stroke-linecap="round"/></svg>Orders</button>
@@ -494,6 +495,16 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       </div>
     </div>
     <div class="csheet" id="cSheet"></div>
+  </section>
+
+  <section id="serve" class="screen">
+    <header class="chud">
+      <button class="iconbtn" id="svBack" aria-label="Back to the city"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pill"><i class="coin"></i><b id="svCoins">0</b></div>
+      <div class="pill sm"><i class="stone"></i><b id="svStone">0</b></div>
+    </header>
+    <div class="svwrap"><svg id="svScene" viewBox="0 0 360 520" preserveAspectRatio="xMidYMid meet"></svg><div class="svtop" id="svTop"></div><div class="svcard" id="svCard" hidden></div></div>
+    <div class="svtray" id="svTray"></div>
   </section>
 
   <section id="book" class="screen">
@@ -574,6 +585,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
         <label class="row"><span>Sounds<small>Soft tones when playing</small></span><span class="sw"><input type="checkbox" data-k="sound"><i></i></span></label>
         <label class="row"><span>Word labels<small>Show Arabic and English names</small></span><span class="sw"><input type="checkbox" data-k="labels"><i></i></span></label>
         <label class="row"><span>Read aloud<small>Speak the English words</small></span><span class="sw"><input type="checkbox" data-k="voice"><i></i></span></label>
+        <label class="row"><span>Patient pilgrims<small>In Serve rounds, groups wait longer and one tap helps</small></span><span class="sw"><input type="checkbox" data-k="gentle"><i></i></span></label>
         <label class="row"><span>Nature sounds<small>Doves by day, crickets at night</small></span><span class="sw"><input type="checkbox" data-k="nature"><i></i></span></label>
         <label class="row"><span>Animal pictures<small>Off shows simple shapes instead</small></span><span class="sw"><input type="checkbox" data-k="animals"><i></i></span></label>
         <div class="bk"><b>Back up the game</b><small>A code to keep the city safe, or to move it to another phone.</small>
@@ -599,6 +611,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <script src="js/cv-map.js"></script>
 <script src="js/story.js"></script>
 <script src="js/life.js"></script>
+<script src="js/serve.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

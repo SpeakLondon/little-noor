@@ -366,7 +366,7 @@ function bubTick(rate){
       cBubs.push({id:++cBubId,type:'coin',k,x:(i-j)*TW,y:(i+j-2*GC)*TH-hOf(b.t,b.lv)-4,val:Math.max(5,rate*40),exp:now+864e5});ch=true}
   }
   // a pilgrim who needs help
-  if(Math.random()<.022&&count('help')<2){const t=tile();
+  if(false&&Math.random()<.022&&count('help')<2){const t=tile();
     if(free(t)){cBubs.push({id:++cBubId,type:'help',k:t.k,x:t.x,y:t.y+4,help:Math.floor(Math.random()*3),val:Math.max(10,rate*60),exp:now+864e5});ch=true}}
   // a caravan or bus arriving at the edge of the city
   if(Math.random()<.007&&!count('arr')&&Object.values(c.g).some(b=>B[b.t].cap&&!b.nw)){const t=tile();
@@ -380,7 +380,7 @@ function bubTick(rate){
   // now and then something unexpected
   if(!cNextEvt)cNextEvt=now+300000;
   if(now>cNextEvt){
-    cNextEvt=now+480000+Math.random()*360000;const kind=Math.floor(Math.random()*3),bonus=Math.max(50,rate*120);
+    cNextEvt=now+480000+Math.random()*360000;const kind=Math.floor(Math.random()*2),bonus=Math.max(50,rate*120);
     if(kind<2){
       const g=grpNew(kind?'The rain is mopped up':'The sand is swept away',kind?'🌧️':'🌬️',6,bonus);let n=0;
       for(let q=0;q<40&&n<6;q++){const t=tile();if(t&&!cBubs.some(b=>b.k===t.k)&&(!c.g[t.k]||c.g[t.k].t==='road')){cBubs.push({id:++cBubId,type:'pile',wet:kind,k:t.k,x:t.x,y:t.y,val:Math.max(2,rate*3),exp:now+60000,grp:g});n++}}
@@ -557,6 +557,7 @@ function cityHud(){
   const c=cfix();
   if(cDirty){cDirty=false;cityRender();citySheet();celebrate();return}
   const s=cityStats(),d=cDay();
+  const sb=$('#cServe');if(sb){const r=svReady();sb.classList.toggle('ready',r);sb.querySelector('small').innerHTML=r?'Pilgrims are coming':'Helpers rest · '+fdur(svS().rest-Date.now())}
   $('#cCoins').textContent=fmt(c.coins);$('#cStone').textContent=Math.floor(c.stone||0);tutTick(c);$('#cRate').textContent='+'+(s.rate<10?s.rate.toFixed(1):fmt(s.rate))+'/s';
   $('#cPil').textContent=fmt(s.p);$('#cCap').textContent='of '+fmt(s.hc);
   const freeB=busy(c)<builders(c);

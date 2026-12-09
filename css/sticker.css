@@ -217,3 +217,53 @@ body{font-family:"Fredoka",ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;b
 .cvt-act button.dim,.cvt-act button[disabled]{opacity:.4;filter:grayscale(1);box-shadow:none}
 .lopt[disabled]{opacity:.5}
 .scard.off,.pnode.lock button,.bks.off{filter:grayscale(1)}
+
+/* Serve at the Haram */
+.cserve{position:absolute;right:12px;bottom:34px;z-index:3;min-width:118px;padding:10px 14px;border-radius:20px;background:#D9DAE8;border:3px solid #23233A;box-shadow:0 5px 0 #23233A;text-align:left;color:#23233A}
+.cserve b{display:block;font-size:20px;font-weight:700;line-height:1}
+.cserve small{display:block;font-size:11px;font-weight:600;color:#4A4C66;margin-top:3px}
+.cserve.ready{background:#F4937C;animation:svPulse 1.6s ease-in-out infinite}
+.cserve:active{transform:translateY(3px);box-shadow:0 2px 0 #23233A}
+@keyframes svPulse{50%{transform:scale(1.05)}}
+.svwrap{flex:1;min-height:0;position:relative;background:#F3DCAE}
+#svScene{width:100%;height:100%;display:block;touch-action:manipulation}
+.svgrp{cursor:pointer}
+.svgrp.miss .svbub{opacity:.35}
+.svgrp.shake{animation:svShake .35s}
+@keyframes svShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.svpop{animation:svPop .7s ease-out forwards}
+@keyframes svPop{from{transform:translateY(-30px) scale(.6);opacity:1}to{transform:translateY(-70px) scale(1.2);opacity:0}}
+.svtop{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;justify-content:space-between;pointer-events:none}
+.svtop>span{padding:6px 12px;border-radius:14px;background:#FFF7EA;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A;font-weight:700;font-size:13px;display:flex;align-items:center;gap:4px}
+.svh i{width:12px;height:12px;border-radius:50%;background:#D9DAE8;border:2px solid #23233A}
+.svh i.on{background:#F5C24C}
+.svh small{font-weight:600;color:#4A4C66;margin-left:2px}
+.svtray{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#FFF7EA;border-top:3px solid #23233A;overflow-x:auto;min-height:12px}
+.svit{flex:1;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:16px;background:#fff;border:2.5px solid #23233A;box-shadow:0 4px 0 #23233A}
+.svit svg{width:34px;height:34px}
+.svit b{font-size:11px;font-weight:700}
+.svit small{font-size:11px;font-weight:600;color:#4A4C66}
+.svit.on{background:#F5C24C;transform:translateY(2px);box-shadow:0 2px 0 #23233A}
+.svit.hint{animation:svPulse 1s ease-in-out infinite;background:#FFE3B0}
+.svit.off{opacity:.45;filter:grayscale(1);box-shadow:none}
+.svcard{position:absolute;left:14px;right:14px;bottom:14px;padding:18px;border-radius:24px;background:#FFF7EA;border:3px solid #23233A;box-shadow:0 5px 0 #23233A;text-align:center;max-height:calc(100% - 28px);overflow-y:auto}
+.svcard h3{margin:0 0 6px;font-size:22px;font-weight:700}
+.svcard p{margin:0 0 10px;color:#4A4C66;font-weight:500}
+.svstock{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.svst{display:flex;align-items:center;gap:4px;padding:4px 10px 4px 4px;border-radius:12px;background:#fff;border:2px solid #23233A;font-weight:700}
+.svst svg{width:26px;height:26px}
+.svrow{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 0;border-top:2px dashed #D9DAE8}
+.svrow span{flex:1}
+.svrow b{display:block;font-weight:700}
+.svrow small{color:#6A6C86;font-weight:500;font-size:12px}
+.btn.sm{width:auto;padding:9px 14px;font-size:15px}
+.btn.sm small{display:block;font-size:11px}
+#svGo{margin-top:8px}
+.svlan{display:flex;justify-content:center;gap:10px;margin:6px 0 10px}
+.svlan span{width:40px;height:52px;border-radius:12px 12px 16px 16px;background:#D9DAE8;border:3px solid #23233A}
+.svlan span.on{background:radial-gradient(circle at 50% 55%,#FFF1B8,#F5C24C 60%,#D9A22E);box-shadow:0 0 18px rgba(245,194,76,.8)}
+.svrew{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.svrew span{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;background:#fff;border:2.5px solid #23233A;font-weight:700}
+.svrew span.b{background:#F5C24C}
+.svrew .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#E0A83A 60%,#B67F1D);display:inline-block}
+.svfact{font-size:13px}
