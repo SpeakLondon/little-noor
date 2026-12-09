@@ -1,5 +1,5 @@
 // Offline cache for Little Noor
-const CACHE = 'little-noor-v18';
+const CACHE = 'little-noor-v19';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './css/sticker.css', './css/caravan.css', './css/story.css',
   './js/core.js', './js/city.js', './js/city-plus.js', './js/hajj.js', './js/madrasa.js', './js/caravan.js', './js/cv-ride.js', './js/cv-trade.js', './js/cv-map.js', './js/story.js', './js/life.js', './js/boot.js'];
 

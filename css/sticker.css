@@ -207,3 +207,13 @@ body{font-family:"Fredoka",ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;b
 .ngrow .btn{font-size:15px;padding:13px 8px}
 .ngrow .sec2{background:#E1E4F7}
 @media (prefers-reduced-motion:reduce){#ngStars i{animation:none}}
+
+/* anything that cannot be used right now looks greyed out */
+.bcard.poor,.bcard.lock{opacity:.5;filter:grayscale(.85);box-shadow:none}
+.bcard.poor .cost{background:#E1E4F7;color:#7A7C92}
+.cmenu button.off{opacity:.45;filter:grayscale(1);box-shadow:none}
+.btn.poor,.btn[disabled]{background:#D9DAE8!important;color:#7A7C92!important;box-shadow:0 5px 0 #9A9CB6!important;border-color:#9A9CB6!important;filter:grayscale(1)}
+.btn.poor small,.btn[disabled] small{color:#7A7C92!important}
+.cvt-act button.dim,.cvt-act button[disabled]{opacity:.4;filter:grayscale(1);box-shadow:none}
+.lopt[disabled]{opacity:.5}
+.scard.off,.pnode.lock button,.bks.off{filter:grayscale(1)}

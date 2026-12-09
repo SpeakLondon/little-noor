@@ -559,7 +559,10 @@ function cityHud(){
   const s=cityStats(),d=cDay();
   $('#cCoins').textContent=fmt(c.coins);$('#cStone').textContent=Math.floor(c.stone||0);tutTick(c);$('#cRate').textContent='+'+(s.rate<10?s.rate.toFixed(1):fmt(s.rate))+'/s';
   $('#cPil').textContent=fmt(s.p);$('#cCap').textContent='of '+fmt(s.hc);
-  $$('[data-cost]',$('#cSheet')).forEach(e=>e.classList.toggle('poor',c.coins<+e.dataset.cost));
+  const freeB=busy(c)<builders(c);
+  $$('[data-cost],[data-stone],[data-builder]',$('#cSheet')).forEach(e=>e.classList.toggle('poor',c.coins<+(e.dataset.cost||0)||(c.stone||0)<+(e.dataset.stone||0)||(e.dataset.builder&&!freeB)));
+  const has=t=>Object.values(c.g).some(b=>b.t===t&&!b.nw);
+  $$('#cMenu [data-m]').forEach(b=>b.classList.toggle('off',(b.dataset.m==='caravan'&&!has('camel'))||(b.dataset.m==='school'&&!has('madrasa'))));
   $('#cDark').setAttribute('opacity',(d.dk*.42).toFixed(3));$('#cLamps').setAttribute('opacity',d.dk.toFixed(3));
   const mix=(a,b)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-d.dk)+parseInt(b.substr(i,2),16)*d.dk).toString(16).padStart(2,'0')).join('');
   $('#cMap').style.background=`linear-gradient(180deg,${mix('BFE3EA','27306E')} 0%,${mix('EBD9B4','4F5394')} 30%,${mix('E4CC9C','7A6E9E')} 100%)`;
@@ -590,7 +593,7 @@ function citySheet(){
     sh.innerHTML=`<div class="hd"><b>The Kaaba</b><small>Level ${L} of ${MAXL}</small>${X}</div>
       <div class="binfo">${kArt(kisOf(c))}<div class="tx"><b>${E.n}, ${E.y}.</b> ${E.t}<br>Room for up to ${fmt(HCAP[L-1])} pilgrims. Buildings can reach level ${Math.min(MAXL,L+1)}.${L<MAXL?`<br>Next: ${ERAS[L].n}${nx.length?', opens '+nx.join(' and '):''}.`:''}</div></div>
       ${L>=MAXL?'':c.up?`<div class="brow"><button class="btn" disabled>The builders are at work<small>Ready in <span id="cLeft">${fdur(c.up.end-Date.now())}</span></small></button></div>`
-      :`<div class="brow"><button class="btn${(c.stone||0)<HSTONE[L-1]?' poor':''}" data-a="hup" data-cost="${HCOST[L-1]}">Travel to the ${ERAS[L].n}<small>${fmt(HCOST[L-1])} coins · ${HSTONE[L-1]} stone · takes ${fdur(HTIME[L-1]*3600000)}</small></button></div>`}`;
+      :`<div class="brow"><button class="btn" data-a="hup" data-stone="${HSTONE[L-1]}" data-cost="${HCOST[L-1]}">Travel to the ${ERAS[L].n}<small>${fmt(HCOST[L-1])} coins · ${HSTONE[L-1]} stone · takes ${fdur(HTIME[L-1]*3600000)}</small></button></div>`}`;
   }else if(k==='K'){
     const cur=kisOf(c);
     sh.innerHTML=`<div class="hd"><b>Kiswa</b><small>the cloth of the Kaaba</small>${X}</div><div class="blist">${KIS.map((K,i)=>{const id=i+1,lock=id>L,own=c.kown[id];
@@ -612,19 +615,19 @@ function citySheet(){
     const b=c.g[k];
     if(b&&b.t==='rock'){
       sh.innerHTML=`<div class="hd"><b>A big rock</b><small></small>${X}</div><div class="binfo">${bArt('rock',1)}<div class="tx">Clear it to make room and get <b>${rockStone(c)} stone</b>. Stone is needed for upgrades and new eras.</div></div>
-        <div class="brow">${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:`<button class="btn" data-a="clear">Clear the rock<small>${fdur(bTime('rock',1))} · uses a builder</small></button>`}</div>`;
+        <div class="brow">${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:`<button class="btn" data-a="clear" data-builder="1">Clear the rock<small>${fdur(bTime('rock',1))} · uses a builder</small></button>`}</div>`;
       cityHud();return;
     }
     if(b){
       const conn=cityConn()[k],road=b.t==='road',top=b.lv>=MAXL||b.t==='madrasa',gate=b.lv>L;
       sh.innerHTML=`<div class="hd"><b>${bName(b)}</b><small>${road?'':'Level '+b.lv}</small>${X}</div>
         <div class="binfo">${bArt(b.t,b.lv)}<div class="tx">${road?(conn?'This road reaches the Haram.':'<em>This road does not reach the Haram yet.</em>'):effTxt(b.t,b.lv)+(conn?'':'<br><em>No road nearby, so it works at half strength.</em>')+(top?'':`<br>Next level: ${effTxt(b.t,b.lv+1)}`)}</div></div>
-        <div class="brow">${b.t==='madrasa'&&!b.end?'<button class="btn" data-a="school">Open the madrasa</button>':''}${b.t==='camel'&&!b.nw?'<button class="btn" data-a="caravan">Send a caravan</button>':''}${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:road||top?'':gate?`<button class="btn" disabled>Upgrade<small>Needs Kaaba level ${b.lv}</small></button>`:`<button class="btn${(c.stone||0)<upStone(b)?' poor':''}" data-a="up" data-cost="${upCost(b)}">Upgrade<small>${fmt(upCost(b))} coins${upStone(b)?' · '+upStone(b)+' stone':''} · ${fdur(bTime(b.t,b.lv+1))}</small></button>`}<button class="btn sec2" data-a="mv">Move</button></div><button class="link rmlink" data-a="rm">${cRmArm===k?'Tap again to remove it for good':'Remove'}</button>`;
+        <div class="brow">${b.t==='madrasa'&&!b.end?'<button class="btn" data-a="school">Open the madrasa</button>':''}${b.t==='camel'&&!b.nw?'<button class="btn" data-a="caravan">Send a caravan</button>':''}${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:road||top?'':gate?`<button class="btn" disabled>Upgrade<small>Needs Kaaba level ${b.lv}</small></button>`:`<button class="btn" data-a="up" data-stone="${upStone(b)}" data-builder="1" data-cost="${upCost(b)}">Upgrade<small>${fmt(upCost(b))} coins${upStone(b)?' · '+upStone(b)+' stone':''} · ${fdur(bTime(b.t,b.lv+1))}</small></button>`}<button class="btn sec2" data-a="mv">Move</button></div><button class="link rmlink" data-a="rm">${cRmArm===k?'Tap again to remove it for good':'Remove'}</button>`;
     }else{
       const has=t=>Object.values(c.g).some(x=>x.t===t);
       sh.innerHTML=`<div class="hd"><b>Build here</b><small></small>${X}</div><div class="blist">${Object.keys(B).filter(t=>!B[t].obst&&!(B[t].unique&&has(t))).map(t=>{
         const d=B[t],lock=d.unlock>L;
-        return `<button class="bcard${lock?' lock':''}" data-a="${lock?'':'b:'+t}" data-cost="${d.cost}">${bArt(t,1)}<b>${d.n}</b><small>${lock?'Kaaba level '+d.unlock:t==='road'?'links to the Haram':effTxt(t,1)}</small><span class="cost">${fmt(d.cost)}${t==='road'?'':' · '+fdur(bTime(t,1))}</span></button>`}).join('')}</div>`;
+        return `<button class="bcard${lock?' lock':''}" data-a="${lock?'':'b:'+t}" data-cost="${d.cost}"${t==='road'?'':' data-builder="1"'}>${bArt(t,1)}<b>${d.n}</b><small>${lock?'Kaaba level '+d.unlock:t==='road'?'links to the Haram':effTxt(t,1)}</small><span class="cost">${fmt(d.cost)}${t==='road'?'':' · '+fdur(bTime(t,1))}</span></button>`}).join('')}</div>`;
     }
   }
   cityHud();
