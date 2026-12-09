@@ -423,6 +423,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sticker.css">
 <link rel="stylesheet" href="css/caravan.css">
 <link rel="stylesheet" href="css/story.css">
 </head>
@@ -470,8 +471,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <div class="cwrap">
       <div class="cmap" id="cMap">
         <svg id="cSvg" viewBox="-340 -150 680 500"><defs><radialGradient id="cGlowG"><stop offset="0" stop-color="#FFD27A" stop-opacity=".85"/><stop offset=".45" stop-color="#FFC25A" stop-opacity=".35"/><stop offset="1" stop-color="#FFC25A" stop-opacity="0"/></radialGradient></defs>
-          <g id="cGround"></g><polygon id="cSel" points="" style="display:none"/><g id="cWalk" pointer-events="none"></g>
-          <g id="cBefore"></g><g id="cPB"></g><g id="cKaaba"></g><g id="cPF"></g><g id="cImam" pointer-events="none" style="display:none"></g><g id="cAfter"></g><g id="cSch"></g><rect id="cDark" x="-4000" y="-4000" width="8000" height="8000" fill="#4A55B8" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/><g id="cLamps" pointer-events="none" opacity="0" style="mix-blend-mode:screen"></g><g id="cBub"></g>
+          <g id="cGround"></g><polygon id="cSel" points="" style="display:none"/><g id="cMoveHi" pointer-events="none"></g><g id="cWalk" pointer-events="none"></g>
+          <g id="cBefore"></g><g id="cPB" pointer-events="none"></g><g id="cKaaba"></g><g id="cPF" pointer-events="none"></g><g id="cImam" pointer-events="none" style="display:none"></g><g id="cAfter"></g><g id="cSch"></g><rect id="cDark" x="-4000" y="-4000" width="8000" height="8000" fill="#4A55B8" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/><g id="cLamps" pointer-events="none" opacity="0" style="mix-blend-mode:screen"></g><g id="cBub"></g>
         </svg>
       </div>
       <div class="cchip" id="cChip"></div>
@@ -546,6 +547,10 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
         <label class="row"><span>Word labels<small>Show Arabic and English names</small></span><span class="sw"><input type="checkbox" data-k="labels"><i></i></span></label>
         <label class="row"><span>Read aloud<small>Speak the English words</small></span><span class="sw"><input type="checkbox" data-k="voice"><i></i></span></label>
         <label class="row"><span>Animal pictures<small>Off shows simple shapes instead</small></span><span class="sw"><input type="checkbox" data-k="animals"><i></i></span></label>
+        <div class="bk"><b>Back up the game</b><small>A code to keep the city safe, or to move it to another phone.</small>
+          <div class="bkrow"><button class="btn sec" id="bkMake">Make a backup code</button><button class="btn sec" id="bkLoad">Restore a code</button></div>
+          <textarea id="bkCode" hidden spellcheck="false" autocomplete="off" rows="3"></textarea><p class="bkmsg" id="bkMsg"></p>
+          <button class="btn" id="bkGo" hidden>Restore this code</button></div>
         <button class="link" id="resetBtn">Reset all progress</button>
         <button class="btn" id="closeSet">Close</button>
       </div>

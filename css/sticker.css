@@ -1,0 +1,122 @@
+/* One art style for the whole game: the playful "sticker" look (periwinkle, coral, mustard, ink outlines) */
+:root{
+  --sand:#E8EBFA;--cream:#FFF7EA;--teal:#4B59B0;--teal2:#6E7FD6;--olive:#6FAE6A;
+  --gold:#F5C24C;--clay:#F4937C;--ink:#23233A;--muted:#6A6C86;--water:#8FB5F0;
+  --shadow:0 4px 0 #23233A;--line:2.5px solid #23233A;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%236E7FD6' opacity='.18'%3E%3Ccircle cx='10' cy='12' r='2.5'/%3E%3Ccircle cx='70' cy='40' r='2.5'/%3E%3Ccircle cx='30' cy='86' r='2.5'/%3E%3Ccircle cx='96' cy='100' r='2.5'/%3E%3C/g%3E%3Cpath d='M92 12l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='%23F5C24C' opacity='.5'/%3E%3C/svg%3E");
+}
+body{font-family:"Fredoka",ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;background:#D9DDF5 var(--pattern)}
+#app{background:#E8EBFA var(--pattern)}
+
+/* shared pieces */
+.iconbtn{background:var(--cream);border:var(--line);box-shadow:0 3px 0 #23233A}
+.iconbtn svg{stroke:#23233A}
+.btn{background:#F5C24C;color:#23233A;border:3px solid #23233A;box-shadow:0 5px 0 #23233A;font-weight:700;letter-spacing:.02em}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #23233A}
+.btn small{color:#23233A;opacity:.75}
+.btn[disabled],.btn.poor,.brow .btn.poor,.brow .btn[disabled]{background:#D9DAE8;color:#7A7C92;box-shadow:0 5px 0 #23233A}
+.link{color:#4A4C66;font-weight:600}
+.toast{background:#FFF7EA;color:#23233A;border:3px solid #23233A;box-shadow:0 5px 0 #23233A}
+.toast small{color:#4A4C66}
+
+/* home / star page */
+.hm-top{background:#6E7FD6;border-bottom:3px solid #23233A}
+.hm-top::before{background:var(--pattern);opacity:.6}
+.hm-top::after{display:none}
+.hm-hello b{font-weight:700;letter-spacing:-.3px}
+.chip{background:#FFF7EA;color:#23233A;border:var(--line);box-shadow:0 3px 0 #23233A;-webkit-backdrop-filter:none;backdrop-filter:none}
+.chip svg{stroke:#23233A}
+.lvcard{background:#FFF7EA;border:3px solid #23233A;box-shadow:0 5px 0 #23233A;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ring .tr{stroke:#E1E4F7}
+.ring b{color:#23233A}
+.xpbar,.goal .pb{background:#E1E4F7;border:2px solid #23233A;height:10px}
+.xpbar i{background:#F5C24C}
+.goal .pb i{background:#6E7FD6}
+.lvinfo h4,.sec h3,.goal b{font-weight:700}
+.feat{border:3px solid #23233A;box-shadow:0 5px 0 #23233A}
+.feat .txt{background:linear-gradient(0deg,rgba(35,35,58,.82),rgba(35,35,58,0))}
+.feat .tag{background:#F5C24C;color:#23233A;border:2px solid #23233A}
+.feat .go{border:3px solid #23233A;box-shadow:0 3px 0 #23233A}
+.feat .go svg{fill:#23233A}
+.goal,.st-hcard{background:#FFF7EA;border:var(--line);box-shadow:0 4px 0 #23233A}
+.goal .ck{border-color:#23233A}
+.goal.done .ck{background:#6FAE6A;border-color:#23233A}
+.goal .rw{color:#B67F1D}
+.claim{background:#F5C24C;color:#23233A;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A}
+.badge{background:#FFF7EA;border:var(--line);box-shadow:0 4px 0 #23233A}
+.badge.on{background:#FFE3B0}
+.badge.off{border-color:#B9BCD6;box-shadow:none}
+.st-hcard .n{border:2.5px solid #23233A}
+
+/* city: top bar, menu, chip, bottom sheet */
+.chud{background:#6E7FD6;border-bottom:3px solid #23233A;box-shadow:none}
+.chud .iconbtn{background:#FFF7EA;border:var(--line);box-shadow:0 3px 0 #23233A}
+.chud .iconbtn svg{stroke:#23233A}
+.pill{background:#FFF7EA;color:#23233A;border:var(--line);box-shadow:0 3px 0 #23233A}
+.pill b{font-weight:700}
+.pill small{color:#4A4C66;opacity:1}
+.pill .coin{box-shadow:inset 0 0 0 2px #23233A}
+.pill .pg circle,.pill .pg path{fill:#23233A}
+.pill.bump{animation:pillBump .35s ease}
+@keyframes pillBump{40%{transform:scale(1.08)}}
+.cfly{position:absolute;z-index:70;width:22px;height:22px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#FFE9A8,#F5C24C 60%,#D9A22E);border:2px solid #23233A}
+.cmenu button{background:#FFF7EA;border:var(--line);box-shadow:0 4px 0 #23233A;color:#23233A;font-weight:600}
+.cmenu button:active{transform:translateY(2px);box-shadow:0 2px 0 #23233A}
+.cmenu .hot{background:#FFE3B0;box-shadow:0 4px 0 #23233A}
+.cchip{background:#FFF7EA;color:#23233A;border:var(--line);box-shadow:0 3px 0 #23233A}
+.cchip small{border-left-color:#B9BCD6}
+.cchip.pray{background:#F5C24C}
+.csheet{background:#FFF7EA;border-top:3px solid #23233A;box-shadow:none}
+.csheet .hd b{font-weight:700}
+.csheet .x{background:#fff;border:var(--line);box-shadow:0 3px 0 #23233A;color:#23233A}
+.csheet p{color:#4A4C66;font-weight:500}
+.bcard{background:#fff;box-shadow:0 4px 0 #23233A;border:var(--line)}
+.bcard b{font-weight:700}
+.bcard .cost{background:#F5C24C;color:#23233A;border:2px solid #23233A}
+.bcard.poor .cost{background:#E1E4F7;color:#7A7C92}
+.bcard.on{box-shadow:0 4px 0 #23233A;background:#FFE3B0}
+.bcard.on .cost{background:#6E7FD6;color:#fff}
+.binfo .tx{color:#4A4C66;font-weight:500}
+.binfo .tx b{color:#23233A}
+.brow .btn.sec2{background:#F4937C;color:#23233A;box-shadow:0 5px 0 #23233A}
+.rmlink{margin:8px auto 0;font-size:13px;color:#A8502C}
+#cMoveHi .cmv{fill:rgba(111,174,106,.35);stroke:#3F7A38;stroke-width:2;stroke-dasharray:4 4}
+#cMoveHi .cmv.from{fill:rgba(244,147,124,.35);stroke:#A8502C}
+#cSel{fill:rgba(245,194,76,.3);stroke:#23233A}
+
+/* Hajj, madrasa and lessons */
+.scard,.punit,.lrow,.lopt,.cvrow{border:var(--line);box-shadow:0 4px 0 #23233A}
+.scard{background:#FFF7EA}
+.scard b{font-weight:700}
+.scard svg{background:#FFE3B0;border:2px solid #23233A}
+.scard .lv{background:#F5C24C;color:#23233A;border:2px solid #23233A}
+.punit{background:#6E7FD6}
+.punit.off{background:#C9CDEB;color:#23233A}
+.pnode button{border:3px solid #23233A;box-shadow:0 6px 0 #23233A;background:#D9DAE8}
+.pnode.done button{background:#F5C24C;box-shadow:0 6px 0 #23233A}
+.pnode.cur button{background:#6E7FD6;box-shadow:0 6px 0 #23233A}
+.pnode .start{border:2.5px solid #23233A;color:#23233A}
+.lprog{border:2px solid #23233A;background:#E1E4F7}
+.lprog i{background:#F5C24C}
+.lopt{background:#fff;font-weight:600}
+.lopt.sel{background:#E1E4F7;box-shadow:0 4px 0 #23233A}
+.lopt.right{background:#BFE6C8;box-shadow:0 4px 0 #23233A}
+.lopt.wrong,.lopt.bad{background:#FFC9BC;box-shadow:0 4px 0 #23233A}
+.lfoot.good{background:#D7EED9;border-top:3px solid #23233A}
+.lfoot.bad{background:#FFE0D6;border-top:3px solid #23233A}
+.ldone svg,.ldone .rew{border:2.5px solid #23233A}
+.hrange input{accent-color:#6E7FD6}
+
+/* grown-ups panel */
+.modal{background:rgba(35,35,58,.45)}
+.modal .sheet{background:#FFF7EA;border-top:3px solid #23233A}
+.sheet h3{color:#23233A;font-weight:700}
+.bk{margin:14px 0 4px;padding:14px;border-radius:20px;border:var(--line);background:#fff;text-align:left}
+.bk b{display:block;font-weight:700}
+.bk small{display:block;color:#6A6C86;font-weight:500;margin-bottom:10px}
+.bkrow{display:flex;gap:10px}
+.bkrow .btn{font-size:14px;padding:11px 8px;background:#E1E4F7}
+#bkCode{width:100%;margin-top:10px;border:2px solid #23233A;border-radius:12px;padding:8px;font:12px/1.35 ui-monospace,Consolas,monospace;resize:none;user-select:text;-webkit-user-select:text}
+.bkmsg{margin:8px 0 0!important;font-size:13px;color:#4A4C66;font-weight:500}
+#bkGo{margin-top:10px}

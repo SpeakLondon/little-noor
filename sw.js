@@ -1,6 +1,6 @@
 // Offline cache for Little Noor
-const CACHE = 'little-noor-v15';
-const FILES = ['./', './index.html', './manifest.json', './icon.svg', './css/caravan.css', './css/story.css',
+const CACHE = 'little-noor-v16';
+const FILES = ['./', './index.html', './manifest.json', './icon.svg', './css/sticker.css', './css/caravan.css', './css/story.css',
   './js/core.js', './js/city.js', './js/hajj.js', './js/madrasa.js', './js/caravan.js', './js/cv-ride.js', './js/cv-trade.js', './js/cv-map.js', './js/story.js', './js/boot.js'];
 
 self.addEventListener('install', e => {

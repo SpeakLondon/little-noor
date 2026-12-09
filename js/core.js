@@ -12,16 +12,36 @@ const newState=()=>({sound:true,labels:true,voice:false,animals:true,
   done:{masjid:0,wudu:0,ark:0},stars:{masjid:[],wudu:[],ark:[]},
   xp:0,badges:{},streak:{last:'',n:0,best:0},daily:null,
   city:{coins:120,haram:1,g:{},last:Date.now()}});
-let S=newState();
-try{
-  const v=JSON.parse(localStorage.getItem('littleNoor')||'{}'),d=newState();
-  S=Object.assign(d,v);
+/* Saving: a version number, three rolling backups, and a save that cannot be read is never overwritten */
+const KEY='littleNoor',SAVE_V=2;
+const readSave=r=>{try{const v=r&&JSON.parse(r);return v&&typeof v==='object'&&v.city&&v.city.g?v:null}catch(e){return null}};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+let S=newState(),saveFrom='new';
+(function(){
+  const raw=lsGet(KEY);let v=readSave(raw);
+  if(raw&&!v){                                   // keep the damaged save aside and fall back to the newest backup
+    lsSet(KEY+'.broken',raw);
+    for(const k of ['.bak1','.bak2','.bak3']){v=readSave(lsGet(KEY+k));if(v){saveFrom='backup';break}}
+  }else if(v)saveFrom='save';
+  if(!v)return;
+  S=Object.assign(newState(),v);
   S.done=Object.assign(newState().done,v.done||{});
   S.stars=Object.assign(newState().stars,v.stars||{});
   S.streak=Object.assign(newState().streak,v.streak||{});
   S.city=Object.assign(newState().city,v.city||{});
-}catch(e){}
-const save=()=>{try{localStorage.setItem('littleNoor',JSON.stringify(S))}catch(e){}};
+})();
+const save=()=>{S.sv=SAVE_V;lsSet(KEY,JSON.stringify(S))};
+/* copy the current save into the backup slots (on start and every ten minutes) */
+function backupSave(){
+  const cur=lsGet(KEY);if(!readSave(cur)||cur===lsGet(KEY+'.bak1'))return;
+  const b1=lsGet(KEY+'.bak1'),b2=lsGet(KEY+'.bak2');
+  if(b2)lsSet(KEY+'.bak3',b2);if(b1)lsSet(KEY+'.bak2',b1);lsSet(KEY+'.bak1',cur);
+}
+/* a backup code a parent can keep and paste back (also to move to a new phone) */
+const bkSum=t=>{let h=7;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36)};
+const bkMake=()=>{save();const b=btoa(unescape(encodeURIComponent(JSON.stringify(S))));return 'LN1.'+b+'.'+bkSum(b)};
+const bkRead=code=>{const p=String(code).replace(/\s+/g,'').split('.');if(p.length!==3||p[0]!=='LN1'||bkSum(p[1])!==p[2])return null;try{return readSave(decodeURIComponent(escape(atob(p[1]))))}catch(e){return null}};
 
 /* ---------- sound ---------- */
 let ac;
@@ -77,7 +97,7 @@ function touchStreak(){
 }
 const GOALS={
   city:{t:'Build or upgrade 2 things',n:2},
-  tap:{t:'Tap the Kaaba 50 times',n:50},
+  collect:{t:'Collect 5 bags of coins',n:5},
   help:{t:'Help 5 pilgrims',n:5}
 };
 function ensureDaily(){
@@ -176,7 +196,18 @@ holdBtn.addEventListener('pointerdown',e=>{
 holdBtn.addEventListener('contextmenu',e=>e.preventDefault());
 $('#gear').onclick=openGate;$('#gateCancel').onclick=closeModal;$('#closeSet').onclick=closeModal;
 $$('#settings input').forEach(i=>i.onchange=()=>{S[i.dataset.k]=i.checked;save();if(i.dataset.k==='sound'&&i.checked)sfx.place()});
+let resetArm=false;
+$('#bkMake').onclick=()=>{const t=$('#bkCode');t.hidden=false;t.readOnly=true;t.value=bkMake();t.focus();t.select();$('#bkGo').hidden=true;
+  $('#bkMsg').textContent='Keep this code somewhere safe, for example in a note or an e-mail to yourself.';
+  try{navigator.clipboard.writeText(t.value).then(()=>{$('#bkMsg').textContent+=' It has been copied.'},()=>{})}catch(e){}};
+$('#bkLoad').onclick=()=>{const t=$('#bkCode');t.hidden=false;t.readOnly=false;t.value='';t.focus();$('#bkGo').hidden=false;
+  $('#bkMsg').textContent='Paste a backup code and tap Restore. This replaces the game on this phone.'};
+$('#bkGo').onclick=()=>{const v=bkRead($('#bkCode').value);
+  if(!v){$('#bkMsg').textContent='This code does not work. Check that all of it was copied.';return}
+  lsSet(KEY+'.before-restore',JSON.stringify(S));if(lsSet(KEY,JSON.stringify(v)))location.reload()};
 $('#resetBtn').onclick=()=>{
+  if(!resetArm){resetArm=true;$('#resetBtn').textContent='Tap again to erase everything';setTimeout(()=>{resetArm=false;$('#resetBtn').textContent='Reset all progress'},4000);return}
+  resetArm=false;lsSet(KEY+'.before-reset',JSON.stringify(S));
   const keep={sound:S.sound,labels:S.labels,voice:S.voice,animals:S.animals};
   S=Object.assign(newState(),keep);touchStreak();ensureDaily();save();$('#resetBtn').textContent='Progress reset';
 };

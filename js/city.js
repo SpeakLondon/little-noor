@@ -326,11 +326,11 @@ function bubRender(){
   const L=S.city.haram;
   $('#cBub').innerHTML=cBubs.map(b=>{
     let h;
-    if(b.type==='help')h=`<circle r="17" cy="-12" fill="transparent"/><g transform="scale(1.7)">${pfig(LOOKS[0])}</g>${speech(HELPS[b.help])}`;
-    else if(b.type==='arr')h=`<circle r="24" cy="-8" fill="${cArr===b.id?'rgba(224,168,58,.35)':'transparent'}" stroke="${cArr===b.id?'#E0A83A':'none'}" stroke-width="2"/>${L>=7?box(-6,-2,.42,12,'#fff','#F4F4F4','#DADADA')+band(-6,-2,.42,7,'#2C7A74',3):S.animals?`<g transform="scale(1.5)">${camelFig(-6,2)}</g>`:box(-8,0,.2,8,'#C98F5B','#B98A52','#9A7040')}<g transform="translate(12 6) scale(1.5)">${pfig(LOOKS[1])}</g><g transform="translate(20 0) scale(1.5)">${pfig(LOOKS[0])}</g>${speech(HELPS[2])}`;
-    else if(b.type==='rug')h=`<circle r="15" fill="transparent"/><polygon points="${dia(0,0,.3)}" fill="#B5473C" stroke="#E0A83A" stroke-width="1.6"/><polygon points="${dia(0,0,.14)}" fill="#E0A83A"/>${b.done?'':`<circle r="14" fill="none" stroke="#E0A83A" stroke-width="2" stroke-dasharray="4 4" class="bob2"/>`}`;
-    else if(b.type==='pile')h=`<circle r="15" fill="transparent"/>`+(b.wet?`<ellipse rx="12" ry="6" fill="#5BB6D6" stroke="#fff" stroke-width="1.5"/><ellipse cx="-3" cy="-1" rx="4" ry="1.6" fill="#fff" opacity=".6"/>`:`<path d="M-13 4q5-14 13-12t13 12z" fill="#C9A873" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`);
-    else h=`<circle r="15" fill="transparent"/><g class="bob2"><circle r="9" fill="#E0A83A" stroke="#fff" stroke-width="2"/><circle r="5.5" fill="none" stroke="#FFE9A8" stroke-width="1.4"/></g>`;
+    if(b.type==='help')h=`<circle r="26" cy="-14" fill="transparent"/><g transform="scale(1.7)">${pfig(LOOKS[0])}</g>${speech(HELPS[b.help])}`;
+    else if(b.type==='arr')h=`<circle r="28" cy="-8" fill="${cArr===b.id?'rgba(224,168,58,.35)':'transparent'}" stroke="${cArr===b.id?'#E0A83A':'none'}" stroke-width="2"/>${L>=7?box(-6,-2,.42,12,'#fff','#F4F4F4','#DADADA')+band(-6,-2,.42,7,'#2C7A74',3):S.animals?`<g transform="scale(1.5)">${camelFig(-6,2)}</g>`:box(-8,0,.2,8,'#C98F5B','#B98A52','#9A7040')}<g transform="translate(12 6) scale(1.5)">${pfig(LOOKS[1])}</g><g transform="translate(20 0) scale(1.5)">${pfig(LOOKS[0])}</g>${speech(HELPS[2])}`;
+    else if(b.type==='rug')h=`<circle r="24" fill="transparent"/><polygon points="${dia(0,0,.3)}" fill="#B5473C" stroke="#E0A83A" stroke-width="1.6"/><polygon points="${dia(0,0,.14)}" fill="#E0A83A"/>${b.done?'':`<circle r="14" fill="none" stroke="#E0A83A" stroke-width="2" stroke-dasharray="4 4" class="bob2"/>`}`;
+    else if(b.type==='pile')h=`<circle r="24" fill="transparent"/>`+(b.wet?`<ellipse rx="12" ry="6" fill="#5BB6D6" stroke="#fff" stroke-width="1.5"/><ellipse cx="-3" cy="-1" rx="4" ry="1.6" fill="#fff" opacity=".6"/>`:`<path d="M-13 4q5-14 13-12t13 12z" fill="#C9A873" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>`);
+    else h=`<circle r="26" fill="transparent"/><g class="bob2"><circle r="9" fill="#E0A83A" stroke="#fff" stroke-width="2"/><circle r="5.5" fill="none" stroke="#FFE9A8" stroke-width="1.4"/></g>`;
     return `<g data-b="${b.id}" class="cbub" transform="translate(${b.x} ${b.y})">${h}</g>`}).join('');
 }
 function grpNew(title,icon,n,bonus,quiet){const id=++cBubId;cGrp[id]={title,icon,left:n,bonus,quiet};return id}
@@ -347,17 +347,17 @@ function bubTick(rate){
   const free=t=>t&&(!c.g[t.k]||c.g[t.k].t==='road')&&!cBubs.some(b=>b.k===t.k);
   const count=ty=>cBubs.filter(b=>b.type===ty).length;
   // coins waiting at a building
-  if(Math.random()<.04&&count('coin')<2){
+  if(Math.random()<.04&&count('coin')<3){
     const ks=Object.keys(c.g).filter(k=>c.g[k].t!=='road'&&!c.g[k].end&&!cBubs.some(b=>b.k===k));
     if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)],[i,j]=ij(k),b=c.g[k];
-      cBubs.push({id:++cBubId,type:'coin',k,x:(i-j)*TW,y:(i+j-2*GC)*TH-hOf(b.t,b.lv)-4,val:Math.max(5,rate*40),exp:now+60000});ch=true}
+      cBubs.push({id:++cBubId,type:'coin',k,x:(i-j)*TW,y:(i+j-2*GC)*TH-hOf(b.t,b.lv)-4,val:Math.max(5,rate*40),exp:now+864e5});ch=true}
   }
   // a pilgrim who needs help
   if(Math.random()<.022&&count('help')<2){const t=tile();
-    if(free(t)){cBubs.push({id:++cBubId,type:'help',k:t.k,x:t.x,y:t.y+4,help:Math.floor(Math.random()*3),val:Math.max(10,rate*60),exp:now+50000});ch=true}}
+    if(free(t)){cBubs.push({id:++cBubId,type:'help',k:t.k,x:t.x,y:t.y+4,help:Math.floor(Math.random()*3),val:Math.max(10,rate*60),exp:now+864e5});ch=true}}
   // a caravan or bus arriving at the edge of the city
   if(Math.random()<.007&&!count('arr')&&Object.values(c.g).some(b=>B[b.t].cap&&!b.nw)){const t=tile();
-    if(free(t)&&ring(t.i,t.j)===R){cBubs.push({id:++cBubId,type:'arr',k:t.k,x:t.x,y:t.y+4,val:Math.max(20,rate*150),exp:now+90000});ch=true}}
+    if(free(t)&&ring(t.i,t.j)===R){cBubs.push({id:++cBubId,type:'arr',k:t.k,x:t.x,y:t.y+4,val:Math.max(20,rate*150),exp:now+864e5});ch=true}}
   // carpets to roll out just before each prayer
   const d=cDay(now),pre=18000/C_DAY,np=SALAH.find(p=>(p.n==='Dhuhr'||p.n==='Maghrib')&&d.f>=p.f-pre&&d.f<p.f),key=np?Math.floor(now/C_DAY)+np.n:'';
   if(np&&key!==cRushKey){
@@ -386,11 +386,22 @@ function cFloat(x,y,txt){
   tx.setAttribute('class','cplus');tx.setAttribute('x',x);tx.setAttribute('y',y);tx.setAttribute('text-anchor','middle');tx.textContent=txt;
   $('#cSvg').appendChild(tx);setTimeout(()=>tx.remove(),800);
 }
+/* a coin flies from where it was tapped to the coin counter */
+function cFly(r){
+  const to=$('#cCoins').getBoundingClientRect(),app=$('#app').getBoundingClientRect();
+  for(let n=0;n<3;n++){
+    const d=document.createElement('i');d.className='cfly';d.style.left=(r.left+r.width/2-app.left-11)+'px';d.style.top=(r.top+r.height/2-app.top-11)+'px';$('#app').appendChild(d);
+    const dx=to.left-r.left-r.width/2+4,dy=to.top-r.top-r.height/2+2;
+    d.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.45+(n-1)*18}px,${dy*.45-30}px) scale(1.15)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.6)`,opacity:.9}],{duration:650+n*90,easing:'cubic-bezier(.5,0,.5,1)'}).onfinish=()=>{d.remove();if(n===2){const p=$('#cCoins').parentNode;p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump')}};
+  }
+}
 function bubTap(id){
   const c=S.city,b=cBubs.find(x=>x.id===id);if(!b||b.done)return;
   if(b.type==='arr'){cArr=cArr===id?0:id;cSelK=cArr?'A':null;sfx.pick();bubRender();citySheet();return}
   if(b.type==='rug')b.done=true;else cBubs=cBubs.filter(x=>x!==b);
   c.coins+=b.val;sfx.coin();cFloat(b.x,b.y-20,'+'+fmt(b.val));
+  if(b.type!=='rug'&&b.type!=='pile'){const el=$(`#cBub [data-b="${id}"]`);if(el)cFly(el.getBoundingClientRect())}
+  if(b.type==='coin')track('collect',1);
   if(b.type==='help'){c.helped=(c.helped||0)+1;speedUp(60000);addXP(2);track('help',1);cityTick()}
   if(b.grp)grpHit(b);
   bubRender();cityHud();
@@ -420,7 +431,7 @@ function claimMission(id){
 }
 
 /* ---------- screen ---------- */
-let cSch=[],cSelK=null,cLast=null,cPil=[],cSig='',cRaf=0,cT=0,cWalk=[],cPaths=[];
+let cMoveK=null,cRmArm=null,cZoom=1,cBaseW=680,cNoClick=0,cSch=[],cSelK=null,cLast=null,cPil=[],cSig='',cRaf=0,cT=0,cWalk=[],cPaths=[];
 const hOf=(t,l)=>({road:22,tent:36+3*l,camel:34,zamzam:34+3*l,guard:44,madrasa:52,hotel:30+8*l,food:28+3*l,garden:36,souq:30+2*l,bus:28,tower:68+10*l,clock:150+5*l})[t];
 const bArt=(t,l)=>`<svg viewBox="-42 ${-hOf(t,l)} 84 ${hOf(t,l)+28}">${t==='road'?`<polygon points="${dia(0,0)}" fill="#E5CFA2"/>`+roadArt(0,0,-99,-99,{'-98,-99':{t:'road'},'-100,-99':{t:'road'}},S.city.haram,true):DRAW[t](0,0,l)}</svg>`;
 const kArt=id=>`<svg viewBox="-42 -64 84 92">${kaaba(0,0,id)}</svg>`;
@@ -430,7 +441,7 @@ function cityRender(){
   const p=cityParts(cLast),c=S.city,sv=$('#cSvg');cLast=null;
   const W=(2*p.Rv+1)*TW+8,Hh=(2*p.Rv+1)*TH,TOP=150;
   sv.setAttribute('viewBox',`${-W} ${-Hh-TOP} ${2*W} ${2*Hh+TOP+12}`);
-  sv.style.width=`max(100%,${2*W}px)`;sv.style.minWidth=2*W+'px';
+  cBaseW=2*W;sv.style.width=sv.style.minWidth=Math.round(cBaseW*cZoom)+'px';
   $('#cGround').innerHTML=p.ground;$('#cLamps').innerHTML=p.lamps;$('#cBefore').innerHTML=p.before;$('#cKaaba').innerHTML=p.kaaba;$('#cAfter').innerHTML=p.after;
   $('#cImam').innerHTML=`<g transform="translate(${.86*TW} ${.86*TH}) scale(1.5)">${pfig(IMAM)}</g>`;
   const n=Math.max(8,Math.min(60,Math.round(8+cityStats().p/10))),on=looksOn(c),sig=n+'|'+on.map(l=>l.n).join();
@@ -454,6 +465,49 @@ function cityRender(){
   $('#cWalk').innerHTML=h;
   cWalk=Array.from($('#cWalk').children,(el,i)=>({el,wait:i*14,path:null,seg:0,t:0,o:(Math.random()-.5)*.16}));
 }
+function cityMoveTo(k){
+  const c=S.city,from=cMoveK,R=3+c.land;
+  if(k===from){cMoveK=null;citySheet();return}
+  if(!/^\d+,\d+$/.test(k)){sfx.nope();return}
+  const [i,j]=ij(k);
+  if(inPlaza(i,j)||ring(i,j)>R||c.g[k]){sfx.nope();return}
+  c.g[k]=c.g[from];delete c.g[from];cMoveK=null;cSelK=k;cLast=k;sfx.place();save();cityRender();citySheet();
+}
+/* camera: zoom keeps the point under the fingers still; tapping something brings it into view */
+function cityZoomTo(z,cx,cy){
+  const m=$('#cMap'),sv=$('#cSvg');z=Math.max(.55,Math.min(2.2,z));if(Math.abs(z-cZoom)<.002)return;
+  const a=sv.getBoundingClientRect(),fx=(cx-a.left)/a.width,fy=(cy-a.top)/a.height;
+  cZoom=z;sv.style.width=sv.style.minWidth=Math.round(cBaseW*z)+'px';
+  const b=sv.getBoundingClientRect();m.scrollLeft+=b.left+fx*b.width-cx;m.scrollTop+=b.top+fy*b.height-cy;
+}
+function cityFocus(k){
+  const m=$('#cMap'),sv=$('#cSvg');let x=0,y=0;
+  if(/^\d+,\d+$/.test(k)){const [i,j]=ij(k);x=(i-j)*TW;y=(i+j-2*GC)*TH}else if(k!=='H')return;
+  const ctm=sv.getScreenCTM();if(!ctm)return;
+  const px=ctm.a*x+ctm.e,py=ctm.d*y+ctm.f,r=m.getBoundingClientRect(),dx=px-(r.left+r.width/2),dy=py-(r.top+r.height*.45);
+  if(Math.abs(dx)>r.width*.22||Math.abs(dy)>r.height*.22)m.scrollBy({left:dx,top:dy,behavior:'smooth'});
+}
+(function(){
+  const m=$('#cMap');let pinch=null,drag=null,hold=null;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  m.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:dist(e.touches),z:cZoom};clearTimeout(hold)}},{passive:true});
+  m.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();const t=e.touches;
+    cityZoomTo(pinch.z*dist(t)/pinch.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2);cNoClick=Date.now()+350}},{passive:false});
+  m.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null});
+  m.addEventListener('wheel',e=>{e.preventDefault();cityZoomTo(cZoom*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+  // with a mouse, drag to pan (fingers already scroll natively)
+  m.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse')drag={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,moved:false};
+    // press and hold a building to move it, like Clash of Clans
+    const t=e.target.closest&&e.target.closest('.bld');clearTimeout(hold);
+    if(t&&!cMoveK){const k=t.dataset.k,x0=e.clientX,y0=e.clientY;hold=setTimeout(()=>{if(!S.city.g[k])return;cSelK=k;cMoveK=k;cNoClick=Date.now()+400;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}sfx.pick();citySheet()},550);
+      const cancel=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)clearTimeout(hold)};m.addEventListener('pointermove',cancel,{once:false});setTimeout(()=>m.removeEventListener('pointermove',cancel),600)}
+  });
+  m.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;if(drag.moved){m.scrollLeft=drag.l-dx;m.scrollTop=drag.t-dy}});
+  const end=()=>{clearTimeout(hold);if(drag&&drag.moved)cNoClick=Date.now()+200;drag=null};
+  m.addEventListener('pointerup',end);m.addEventListener('pointercancel',end);m.addEventListener('pointerleave',()=>{drag=null});
+  m.addEventListener('click',e=>{if(Date.now()<cNoClick){e.stopPropagation();e.preventDefault()}},true);
+})();
 function cityCenter(){
   const m=$('#cMap'),sv=$('#cSvg'),vb=sv.viewBox.baseVal,r=sv.getBoundingClientRect();
   m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;
@@ -503,15 +557,24 @@ function cityHud(){
   bubTick(s.rate);
 }
 function citySheet(){
+  if(cMoveK){                                    // moving a building: show where it may go
+    const c=cfix(),b=c.g[cMoveK],R=3+c.land;$('#cSel').style.display='none';
+    let h='';for(let i=GC-R;i<=GC+R;i++)for(let j=GC-R;j<=GC+R;j++){const k=i+','+j;if(!inPlaza(i,j)&&!c.g[k])h+=`<polygon points="${dia((i-j)*TW,(i+j-2*GC)*TH,.86)}" class="cmv"/>`}
+    const [mi,mj]=ij(cMoveK);h+=`<polygon points="${dia((mi-mj)*TW,(mi+mj-2*GC)*TH)}" class="cmv from"/>`;
+    $('#cMoveHi').innerHTML=h;
+    $('#cSheet').innerHTML=`<div class="hd"><b>Move the ${b?bName(b):'building'}</b><small></small><button class="x" data-a="mvx" aria-label="Cancel">✕</button></div><p>Tap a green tile to put it there.</p>`;
+    return;
+  }
+  $('#cMoveHi').innerHTML='';
   const sh=$('#cSheet'),c=cfix(),k=cSelK,sel=$('#cSel'),L=c.haram;
-  if(!k){sel.style.display='none';sh.innerHTML=`<p>Tap the sand to build. Builders free: ${builders(c)-busy(c)} of ${builders(c)}.<br>Tap the Kaaba for ${fmt(TAPC[L-1])} coin${L>1?'s':''} a tap.</p>`;return}
+  if(!k){sel.style.display='none';sh.innerHTML=`<p>Tap the sand to build. Builders free: ${builders(c)-busy(c)} of ${builders(c)}.<br>Tap the Kaaba to see its era. Hold a building to move it.</p>`;return}
   const X=`<button class="x" data-a="x" aria-label="Close">✕</button>`;
   sel.style.display='none';
   if(k==='H'){
     sel.style.display='';sel.setAttribute('points',HPTS);
     const E=ERAS[L-1],nx=Object.keys(B).filter(t=>B[t].unlock===L+1).map(t=>B[t].n);
     sh.innerHTML=`<div class="hd"><b>The Kaaba</b><small>Level ${L} of ${MAXL}</small>${X}</div>
-      <div class="binfo">${kArt(kisOf(c))}<div class="tx"><b>${E.n}, ${E.y}.</b> ${E.t}<br>Room for up to ${fmt(HCAP[L-1])} pilgrims. Buildings can reach level ${Math.min(MAXL,L+1)}. A tap on the Kaaba gives ${fmt(TAPC[L-1])}${L<MAXL?', next era '+fmt(TAPC[L]):''}.${L<MAXL?`<br>Next: ${ERAS[L].n}${nx.length?', opens '+nx.join(' and '):''}.`:''}</div></div>
+      <div class="binfo">${kArt(kisOf(c))}<div class="tx"><b>${E.n}, ${E.y}.</b> ${E.t}<br>Room for up to ${fmt(HCAP[L-1])} pilgrims. Buildings can reach level ${Math.min(MAXL,L+1)}.${L<MAXL?`<br>Next: ${ERAS[L].n}${nx.length?', opens '+nx.join(' and '):''}.`:''}</div></div>
       ${L>=MAXL?'':c.up?`<div class="brow"><button class="btn" disabled>The builders are at work<small>Ready in <span id="cLeft">${fdur(c.up.end-Date.now())}</span></small></button></div>`
       :`<div class="brow"><button class="btn" data-a="hup" data-cost="${HCOST[L-1]}">Travel to the ${ERAS[L].n}<small>${fmt(HCOST[L-1])} coins · takes ${fdur(HTIME[L-1]*3600000)}</small></button></div>`}`;
   }else if(k==='K'){
@@ -535,7 +598,7 @@ function citySheet(){
       const conn=cityConn()[k],road=b.t==='road',top=b.lv>=MAXL||b.t==='madrasa',gate=b.lv>L;
       sh.innerHTML=`<div class="hd"><b>${bName(b)}</b><small>${road?'':'Level '+b.lv}</small>${X}</div>
         <div class="binfo">${bArt(b.t,b.lv)}<div class="tx">${road?(conn?'This road reaches the Haram.':'<em>This road does not reach the Haram yet.</em>'):effTxt(b.t,b.lv)+(conn?'':'<br><em>No road nearby, so it works at half strength.</em>')+(top?'':`<br>Next level: ${effTxt(b.t,b.lv+1)}`)}</div></div>
-        <div class="brow">${b.t==='madrasa'&&!b.end?'<button class="btn" data-a="school">Open the madrasa</button>':''}${b.t==='camel'&&!b.nw?'<button class="btn" data-a="caravan">Send a caravan</button>':''}${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:road||top?'':gate?`<button class="btn" disabled>Upgrade<small>Needs Kaaba level ${b.lv}</small></button>`:`<button class="btn" data-a="up" data-cost="${upCost(b)}">Upgrade<small>${fmt(upCost(b))} coins · ${fdur(bTime(b.t,b.lv+1))}</small></button>`}<button class="btn sec2" data-a="rm">Remove</button></div>`;
+        <div class="brow">${b.t==='madrasa'&&!b.end?'<button class="btn" data-a="school">Open the madrasa</button>':''}${b.t==='camel'&&!b.nw?'<button class="btn" data-a="caravan">Send a caravan</button>':''}${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:road||top?'':gate?`<button class="btn" disabled>Upgrade<small>Needs Kaaba level ${b.lv}</small></button>`:`<button class="btn" data-a="up" data-cost="${upCost(b)}">Upgrade<small>${fmt(upCost(b))} coins · ${fdur(bTime(b.t,b.lv+1))}</small></button>`}<button class="btn sec2" data-a="mv">Move</button></div><button class="link rmlink" data-a="rm">${cRmArm===k?'Tap again to remove it for good':'Remove'}</button>`;
     }else{
       const has=t=>Object.values(c.g).some(x=>x.t===t);
       sh.innerHTML=`<div class="hd"><b>Build here</b><small></small>${X}</div><div class="blist">${Object.keys(B).filter(t=>!(B[t].unique&&has(t))).map(t=>{
@@ -559,14 +622,17 @@ function cityAct(a){
   else if(a==='land'){const n=LAND[c.land];if(!n||c.haram<n.need||!pay(n.cost))return;c.land++;cSelK=null;recenter=true;sfx.win();track('city',1);toast('🏜️','More land','Your city has grown')}
   else if(a==='help'){const b=c.g[k];if(!b||!b.end)return;b.end-=2000;sfx.pick();cityTick();if(cDirty)cityHud();else $$('.ctime').forEach(e=>{e.dataset.e=b.end;e.textContent=fdur(b.end-Date.now())});return}
   else if(a==='up'){const b=c.g[k];if(b.end||b.lv>c.haram)return;if(busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}if(!pay(upCost(b)))return;b.end=Date.now()+bTime(b.t,b.lv+1);sfx.place();track('city',1)}
-  else if(a==='rm'){const b=c.g[k];c.coins+=Math.round(B[b.t].cost*.4);delete c.g[k];sfx.pick()}
+  else if(a==='mv'){cMoveK=k;cRmArm=null;sfx.pick();citySheet();return}
+  else if(a==='mvx'){cMoveK=null;sfx.pick();citySheet();return}
+  else if(a==='rm'){if(cRmArm!==k){cRmArm=k;sfx.nope();citySheet();setTimeout(()=>{if(cRmArm===k){cRmArm=null;if(cSelK===k)citySheet()}},4000);return}
+    const b=c.g[k];c.coins+=Math.round(B[b.t].cost*.4);delete c.g[k];cRmArm=null;cSelK=null;sfx.pick()}
   else if(a.startsWith('b:')){const t=a.slice(2);if(B[t].unlock>c.haram)return;if(t!=='road'&&busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}if(!pay(B[t].cost))return;c.g[k]=t==='road'?{t,lv:1}:{t,lv:1,nw:1,end:Date.now()+bTime(t,1)};cLast=k;sfx.place();track('city',1)}
   else return;
   save();cityRender();citySheet();checkBadges();
   if(recenter)cityCenter();
 }
 function openCity(){
-  leave();cur={game:'city'};show('city');cSelK=null;cPil=[];cDirty=false;cBubs=[];cGrp={};cArr=0;cNextEvt=0;bubRender();
+  leave();cur={game:'city'};show('city');cSelK=null;cMoveK=null;cRmArm=null;cPil=[];cDirty=false;cBubs=[];cGrp={};cArr=0;cNextEvt=0;bubRender();
   cityRender();citySheet();cityHud();cityCenter();
   cRaf=requestAnimationFrame(cityLoop);
   cleanup=()=>{cancelAnimationFrame(cRaf);save()};
@@ -575,15 +641,9 @@ $('#cSvg').addEventListener('click',e=>{
   const bb=e.target.closest('[data-b]');if(bb){bubTap(+bb.dataset.b);return}
   const t=e.target.closest('[data-k]');if(!t)return;
   if(cArr){const b=S.city.g[t.dataset.k];if(b&&B[b.t].cap&&!b.nw){arrDeliver(t.dataset.k);return}}
-  if(t.dataset.k==='T'){                         // tapping the Kaaba gives coins; more in later eras
-    const c=S.city,n=TAPC[c.haram-1],tx=document.createElementNS('http://www.w3.org/2000/svg','text');
-    c.coins+=n;sfx.pick();track('tap',1);$('#cCoins').textContent=fmt(c.coins);
-    tx.setAttribute('class','cplus');tx.setAttribute('x',(Math.random()*24-12).toFixed(0));tx.setAttribute('y',-48);tx.setAttribute('text-anchor','middle');tx.textContent='+'+fmt(n);
-    $('#cSvg').appendChild(tx);setTimeout(()=>tx.remove(),800);
-    const k=$('#cTap');k.classList.remove('tap');void k.getBoundingClientRect();k.classList.add('tap');
-    return;
-  }
-  cSelK=t.dataset.k;sfx.pick();citySheet();
+  if(cMoveK){cityMoveTo(t.dataset.k);return}
+  if(t.dataset.k==='T'){cSelK='H';sfx.pick();citySheet();cityFocus('H');return}
+  cSelK=t.dataset.k;sfx.pick();citySheet();cityFocus(cSelK);
 });
 $('#cSheet').addEventListener('click',e=>{
   const t=e.target.closest('[data-a]');if(t&&t.dataset.a)cityAct(t.dataset.a);

@@ -177,13 +177,13 @@ function stRender(){
   const C=CHS[stCh],s=C.steps[stI],last=stI===C.steps.length-1,sc=$('#stScene');
   $('#stCh').textContent=`Chapter ${stCh+1} · ${C.t}`;
   $('#stDots').innerHTML=C.steps.map((_,i)=>`<i class="${i<stI?'d':i===stI?'on':''}"></i>`).join('');
-  $('#stCard').innerHTML=`${s.ar?`<p class="st-ar ar">${s.ar}</p>`:''}<p class="st-tx" id="stTx">${s.tx}</p><button class="btn" id="stNext"${s.play?' disabled':''}>${last?(stCh===CHS.length-1?'Start building Makkah':'Next chapter'):'Next'}</button>`;
+  $('#stCard').innerHTML=`<div class="st-body">${s.ar?`<p class="st-ar ar">${s.ar}</p>`:''}<p class="st-tx" id="stTx">${s.tx}</p></div><button class="btn" id="stNext"${s.play?' disabled':''}>${last?(stCh===CHS.length-1?'Start building Makkah':'Next chapter'):'Next'}</button>`;
   sc.onclick=null;
   const ui={done:()=>{if(s.done)$('#stTx').innerHTML=s.done;$('#stNext').disabled=false},text:t=>{$('#stTx').innerHTML=t}};
   if(s.play)PLAY[s.play](sc,ui);else sc.innerHTML=SC[s.sc](s);
   say(s.tx);
   $('#stNext').onclick=()=>{sfx.pick();if(stI<C.steps.length-1){stI++;stRender()}else stChapterDone()};
-  $('#stCard').scrollTop=0;
+  $('#stCard .st-body').scrollTop=0;
 }
 function stChapterDone(){
   const st=stS(),first=st.done<=stCh;
