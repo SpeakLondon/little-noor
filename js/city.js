@@ -455,6 +455,7 @@ function cityRender(){
   const W=(2*p.Rv+1)*TW+8,Hh=(2*p.Rv+1)*TH,TOP=150;
   sv.setAttribute('viewBox',`${-W} ${-Hh-TOP} ${2*W} ${2*Hh+TOP+12}`);
   cBaseW=2*W;sv.style.width=sv.style.minWidth=Math.round(cBaseW*cZoom)+'px';
+  if(typeof decoRender==='function')decoRender();
   $('#cGround').innerHTML=p.ground;$('#cLamps').innerHTML=p.lamps;$('#cBefore').innerHTML=p.before;$('#cKaaba').innerHTML=p.kaaba;$('#cAfter').innerHTML=p.after;
   $('#cImam').innerHTML=`<g transform="translate(${.86*TW} ${.86*TH}) scale(1.5)">${pfig(IMAM)}</g>`;
   const n=Math.max(8,Math.min(60,Math.round(8+cityStats().p/10))),on=looksOn(c),sig=n+'|'+on.map(l=>l.n).join();

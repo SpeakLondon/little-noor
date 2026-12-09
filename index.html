@@ -451,6 +451,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
         <div class="txt"><span class="tag">Back to your city</span><h3>Makkah Builder</h3><p id="featSub"></p></div>
         <span class="go"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
       </button>
+      <div class="hbtns"><button class="hbtn" id="bookBtn"><span>📖</span><b>Noor's Book</b><small>Your collection</small></button><button class="hbtn night" id="nightBtn"><span>🌙</span><b>Good night</b><small>Put the city to sleep</small></button></div>
+      <div class="sec"><h3>Days with Noor</h3><small></small></div>
+      <div id="calBox"></div>
       <div class="sec"><h3>The story of the Kaaba</h3><small id="stSub"></small></div>
       <div id="stHome"></div>
       <div class="sec"><h3>Missions</h3><small id="misSub"></small></div>
@@ -473,10 +476,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       <div class="cmap" id="cMap">
         <svg id="cSvg" viewBox="-340 -150 680 500"><defs><radialGradient id="cGlowG"><stop offset="0" stop-color="#FFD27A" stop-opacity=".85"/><stop offset=".45" stop-color="#FFC25A" stop-opacity=".35"/><stop offset="1" stop-color="#FFC25A" stop-opacity="0"/></radialGradient></defs>
           <g id="cGround"></g><polygon id="cSel" points="" style="display:none"/><g id="cMoveHi" pointer-events="none"></g><g id="cGuideHi" pointer-events="none"></g><g id="cWalk" pointer-events="none"></g>
-          <g id="cBefore"></g><g id="cPB" pointer-events="none"></g><g id="cKaaba"></g><g id="cPF" pointer-events="none"></g><g id="cImam" pointer-events="none" style="display:none"></g><g id="cAfter"></g><g id="cSch"></g><rect id="cDark" x="-4000" y="-4000" width="8000" height="8000" fill="#4A55B8" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/><g id="cLamps" pointer-events="none" opacity="0" style="mix-blend-mode:screen"></g><g id="cBub"></g>
+          <g id="cBefore"></g><g id="cPB" pointer-events="none"></g><g id="cKaaba"></g><g id="cPF" pointer-events="none"></g><g id="cImam" pointer-events="none" style="display:none"></g><g id="cAfter"></g><g id="cDeco" pointer-events="none"></g><g id="cSch"></g><rect id="cDark" x="-4000" y="-4000" width="8000" height="8000" fill="#4A55B8" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/><g id="cLamps" pointer-events="none" opacity="0" style="mix-blend-mode:screen"></g><g id="cBub"></g>
         </svg>
       </div>
       <div class="cchip" id="cChip"></div>
+      <div class="cevent" id="cEvent" hidden></div>
       <div class="cguide" id="cGuide" hidden><i class="noor"></i><p id="cGuideTx"></p><button id="cGuideSay" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#23233A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#23233A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
       <button class="chint" id="cHint" hidden aria-label="Noor shows a next step"><i class="noor"></i></button>
       <div class="cmenu" id="cMenu">
@@ -490,6 +494,26 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
       </div>
     </div>
     <div class="csheet" id="cSheet"></div>
+  </section>
+
+  <section id="book" class="screen">
+    <header class="chud">
+      <button class="iconbtn" id="bkBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pill"><b id="bkTitle" style="font-size:15px">Noor's Book</b></div>
+    </header>
+    <div class="bktabs" id="bkTabs"></div>
+    <div class="bkgrid" id="bkGrid"></div>
+  </section>
+
+  <section id="night" class="screen">
+    <div class="ngsky"><div id="ngStars"></div><div class="ngmoon"></div></div>
+    <div class="ngcard">
+      <h3>Good night!</h3>
+      <p>The pilgrims rest and the lanterns glow. Before sleeping, we say:</p>
+      <p class="ngdua ar">بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا</p>
+      <p class="ngtr"><b>Bismika Allahumma amutu wa ahya</b><br>In Your name, O Allah, I die and I live.</p>
+      <div class="ngrow"><button class="btn sec2" id="ngSay">Read it to me</button><button class="btn" id="ngDone">See you tomorrow</button></div>
+    </div>
   </section>
 
   <section id="story" class="screen">
@@ -550,6 +574,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
         <label class="row"><span>Sounds<small>Soft tones when playing</small></span><span class="sw"><input type="checkbox" data-k="sound"><i></i></span></label>
         <label class="row"><span>Word labels<small>Show Arabic and English names</small></span><span class="sw"><input type="checkbox" data-k="labels"><i></i></span></label>
         <label class="row"><span>Read aloud<small>Speak the English words</small></span><span class="sw"><input type="checkbox" data-k="voice"><i></i></span></label>
+        <label class="row"><span>Nature sounds<small>Doves by day, crickets at night</small></span><span class="sw"><input type="checkbox" data-k="nature"><i></i></span></label>
         <label class="row"><span>Animal pictures<small>Off shows simple shapes instead</small></span><span class="sw"><input type="checkbox" data-k="animals"><i></i></span></label>
         <div class="bk"><b>Back up the game</b><small>A code to keep the city safe, or to move it to another phone.</small>
           <div class="bkrow"><button class="btn sec" id="bkMake">Make a backup code</button><button class="btn sec" id="bkLoad">Restore a code</button></div>
@@ -573,6 +598,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 <script src="js/cv-trade.js"></script>
 <script src="js/cv-map.js"></script>
 <script src="js/story.js"></script>
+<script src="js/life.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

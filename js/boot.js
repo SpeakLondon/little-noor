@@ -8,6 +8,7 @@ checkBadges();
 if(awayMs>120000&&awayCoins>=1)toast('🕋','Welcome back!','Pilgrims visited while you were away: +'+fmt(awayCoins)+' coins');
 setInterval(()=>{cityTick();if($('#city').classList.contains('active'))cityHud();else if($('#hajj').classList.contains('active'))hajjHud()},1000);
 setInterval(save,10000);
+morningGift();
 setInterval(backupSave,600000);
 if(saveFrom==='backup')setTimeout(()=>toast('💾','Your game was restored','The last save could not be read, so a backup was used'),1500);
 $('#feat').onclick=()=>{sfx.pick();openCity()};

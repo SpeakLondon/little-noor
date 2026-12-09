@@ -8,7 +8,7 @@ const fmt=n=>n<1000?String(Math.floor(n)):n<1e6?(n/1e3).toFixed(n<1e4?1:0)+'K':n
 const dayStr=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 
 /* ---------- state ---------- */
-const newState=()=>({sound:true,labels:true,voice:false,animals:true,
+const newState=()=>({sound:true,nature:true,labels:true,voice:false,animals:true,
   done:{masjid:0,wudu:0,ark:0},stars:{masjid:[],wudu:[],ark:[]},
   xp:0,badges:{},streak:{last:'',n:0,best:0},daily:null,
   city:{coins:120,haram:1,g:{},last:Date.now()}});
@@ -56,14 +56,27 @@ function tone(f,t=0,d=.25,type='sine',g=.07){
     o.connect(a);a.connect(ac.destination);o.start(s);o.stop(s+d+.05);
   }catch(e){}
 }
+/* soft natural sounds made from filtered noise: taps, knocks, swishes and one small bell, never melodies */
+let noiseBuf=null;
+function swish(t=0,d=.15,f=1200,q=1,g=.05,f2=0){
+  if(!S.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const src=ac.createBufferSource(),fl=ac.createBiquadFilter(),a=ac.createGain(),s=ac.currentTime+t;
+    src.buffer=noiseBuf;fl.type='bandpass';fl.Q.value=q;fl.frequency.setValueAtTime(f,s);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,s+d);
+    a.gain.setValueAtTime(.0001,s);a.gain.linearRampToValueAtTime(g,s+Math.min(.03,d/3));a.gain.exponentialRampToValueAtTime(.0001,s+d);
+    src.connect(fl);fl.connect(a);a.connect(ac.destination);src.start(s);src.stop(s+d+.05);
+  }catch(e){}
+}
 const sfx={
-  pick:()=>tone(440,0,.12,'sine',.04),
-  place:()=>{tone(523,0,.3);tone(784,.09,.4)},
-  nope:()=>tone(196,0,.22,'sine',.045),
-  flip:()=>tone(660,0,.1,'triangle',.035),
-  coin:()=>{tone(988,0,.12,'triangle',.04);tone(1319,.07,.2,'triangle',.04)},
-  badge:()=>[659,784,988,1319].forEach((f,i)=>tone(f,i*.1,.5,'triangle',.05)),
-  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.17,.7))
+  pick:()=>swish(0,.06,2600,2,.06),
+  place:()=>{tone(170,0,.14,'sine',.09);swish(0,.08,900,1.2,.05)},
+  nope:()=>tone(150,0,.2,'sine',.06),
+  flip:()=>swish(0,.2,700,.8,.05,3200),
+  coin:()=>tone(1450,0,.12,'triangle',.035),
+  badge:()=>{swish(0,.35,600,.7,.05,3000);tone(1180,.18,.5,'sine',.03)},
+  win:()=>{swish(0,.55,380,.6,.05,2600);tone(880,.3,.8,'sine',.035)}
 };
 function say(t){
   if(!S.voice||!window.speechSynthesis)return;
@@ -90,6 +103,7 @@ function addXP(n){
 const coinGift=base=>Math.round(base*Math.pow(S.city.haram,1.6));
 
 function touchStreak(){
+  if(typeof markPlayed==='function')markPlayed();
   const t=dayStr();if(S.streak.last===t)return;
   const y=new Date();y.setDate(y.getDate()-1);
   S.streak.n=S.streak.last===dayStr(y)?S.streak.n+1:1;
@@ -118,8 +132,8 @@ function track(id,n=1){
   save();
 }
 const BADGES=[
-  {id:'d3',i:'🌙',n:'Three days',d:'Play 3 days in a row',ok:()=>S.streak.best>=3},
-  {id:'d7',i:'📅',n:'A whole week',d:'Play 7 days in a row',ok:()=>S.streak.best>=7},
+  {id:'d3',i:'🌙',n:'Three days',d:'Play on 3 different days',ok:()=>(S.played||[]).length>=3},
+  {id:'d7',i:'📅',n:'Seven days',d:'Play on 7 different days',ok:()=>(S.played||[]).length>=7},
   {id:'h3',i:'🕋',n:'Caretaker',d:'Reach Kaaba level 3',ok:()=>S.city.haram>=3},
   {id:'h5',i:'🕌',n:'Guardian',d:'Reach Kaaba level 5',ok:()=>S.city.haram>=5},
   {id:'h8',i:'🌟',n:'Our time',d:'Reach Kaaba level 8',ok:()=>S.city.haram>=8},
@@ -150,7 +164,7 @@ const show=id=>$$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
 function renderHome(){
   ensureDaily();
   const l=lvl(S.xp),cs=cityStats();
-  $('#hmStreak').innerHTML=`<span>🌙</span>${S.streak.n} day${S.streak.n===1?'':'s'}`;
+  const pd=(S.played||[]).length;$('#hmStreak').innerHTML=`<span>🌙</span>${pd} day${pd===1?'':'s'}`;if($('#calBox'))$('#calBox').innerHTML=calendarHtml();
   $('#lvRing').style.strokeDashoffset=151*(1-l.x/l.need);
   $('#lvNum').textContent=l.L;$('#lvName').textContent='Level '+l.L;
   $('#lvXp').textContent=`${l.x} / ${l.need} XP`;$('#lvBar').style.width=(100*l.x/l.need)+'%';
