@@ -466,17 +466,21 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
     <header class="chud">
       <button class="iconbtn" id="cBack" aria-label="Goals and badges"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.6l5.9-.8z"/></svg></button>
       <div class="pill"><i class="coin"></i><b id="cCoins">0</b><small id="cRate"></small></div>
+      <div class="pill sm"><i class="stone"></i><b id="cStone">0</b></div>
       <div class="pill"><svg class="pg" viewBox="0 0 20 20"><circle cx="10" cy="6" r="3.5" fill="#fff"/><path d="M3.500000 18a6.500000 6.500000 0 0 1 13 0z" fill="#fff"/></svg><b id="cPil">0</b><small id="cCap"></small></div>
     </header>
     <div class="cwrap">
       <div class="cmap" id="cMap">
         <svg id="cSvg" viewBox="-340 -150 680 500"><defs><radialGradient id="cGlowG"><stop offset="0" stop-color="#FFD27A" stop-opacity=".85"/><stop offset=".45" stop-color="#FFC25A" stop-opacity=".35"/><stop offset="1" stop-color="#FFC25A" stop-opacity="0"/></radialGradient></defs>
-          <g id="cGround"></g><polygon id="cSel" points="" style="display:none"/><g id="cMoveHi" pointer-events="none"></g><g id="cWalk" pointer-events="none"></g>
+          <g id="cGround"></g><polygon id="cSel" points="" style="display:none"/><g id="cMoveHi" pointer-events="none"></g><g id="cGuideHi" pointer-events="none"></g><g id="cWalk" pointer-events="none"></g>
           <g id="cBefore"></g><g id="cPB" pointer-events="none"></g><g id="cKaaba"></g><g id="cPF" pointer-events="none"></g><g id="cImam" pointer-events="none" style="display:none"></g><g id="cAfter"></g><g id="cSch"></g><rect id="cDark" x="-4000" y="-4000" width="8000" height="8000" fill="#4A55B8" opacity="0" pointer-events="none" style="mix-blend-mode:multiply"/><g id="cLamps" pointer-events="none" opacity="0" style="mix-blend-mode:screen"></g><g id="cBub"></g>
         </svg>
       </div>
       <div class="cchip" id="cChip"></div>
+      <div class="cguide" id="cGuide" hidden><i class="noor"></i><p id="cGuideTx"></p><button id="cGuideSay" aria-label="Read aloud"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z" fill="#23233A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#23233A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></div>
+      <button class="chint" id="cHint" hidden aria-label="Noor shows a next step"><i class="noor"></i></button>
       <div class="cmenu" id="cMenu">
+        <button data-m="O"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2" fill="#E8C49A" stroke="#23233A" stroke-width="1.8"/><path d="M8 17v4M16 17v4" stroke="#23233A" stroke-width="1.8"/><path d="M7.5 8.5h9M7.5 12h6" stroke="#23233A" stroke-width="1.6" stroke-linecap="round"/></svg>Orders</button>
         <button data-m="H"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500000" fill="none" stroke="#2C7A74" stroke-width="2"/><path d="M12 7v5l3.500000 2" fill="none" stroke="#2C7A74" stroke-width="2" stroke-linecap="round"/></svg>Era</button>
         <button data-m="K"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="1.5" fill="#1C1C1C"/><rect x="5" y="8" width="14" height="3" fill="#E0A83A"/></svg>Kiswa</button>
         <button data-m="P"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.500000" r="3.500000" fill="#2C7A74"/><path d="M5 21c0-7 3-10 7-10s7 3 7 10z" fill="#2C7A74"/></svg>Pilgrims</button>
@@ -561,6 +565,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 <script src="js/core.js"></script>
 <script src="js/city.js"></script>
+<script src="js/city-plus.js"></script>
 <script src="js/hajj.js"></script>
 <script src="js/madrasa.js"></script>
 <script src="js/caravan.js"></script>

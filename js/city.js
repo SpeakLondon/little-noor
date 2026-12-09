@@ -1,12 +1,13 @@
 "use strict";
 /* Game 4: Makkah Builder (isometric city around the Kaaba, from the early days until today) */
 const TW=34,TH=24,GN=13,GC=6,MAXL=8;
-const HCAP=[30,80,200,500,1200,3000,8000,20000];
-const HCOST=[20000,250000,2.5e6,2.5e7,1.5e8,8e8,4e9];
-const HTIME=[20,144,504,1440,2160,2880,4320];      // hours the builders need: 1 day, 1 week in total, +3 weeks, +2 months, ...
+const HCAP=[30,60,100,160,240,340,460,600];
+const HCOST=[1500,5000,15000,40000,90000,180000,350000];
+const HSTONE=[5,10,20,30,45,60,80];      // stone the builders need for each new era
+const HTIME=[2,8,24,48,72,120,168];      // hours the builders need for each new era
 const TAPC=[1,3,10,30,100,300,1000,3000];         // coins for one tap on the Kaaba, per Kaaba level
-const KPRICE=[0,15000,150000,1.5e6,1.5e7,8e7,4e8,2e9];
-const LPRICE=[0,5000,60000,600000,6e6,3e7,1.5e8,8e8];
+const KPRICE=[0,800,2500,6000,15000,35000,80000,150000];
+const LPRICE=[0,500,1500,4000,10000,25000,60000,120000];
 const C_DAY=300000,C_MONTH=7200000,C_PRAY=12000;    // a game day is 5 minutes, a game month 2 hours
 const HM=['Muharram','Safar',"Rabi' al-Awwal","Rabi' al-Thani",'Jumada al-Ula','Jumada al-Akhirah','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhul Qa'dah",'Dhul Hijjah'];
 const SALAH=[{n:'Fajr',f:.22},{n:'Dhuhr',f:.5},{n:'Asr',f:.64},{n:'Maghrib',f:.77},{n:'Isha',f:.86}];
@@ -43,7 +44,7 @@ const LOOKS=[
 ];
 const IMAM={c:'#6B4A2E',hat:'#FFFFFF',inr:'#FFFFFF'};
 const gLook=modern=>modern?{c:'#8A8F5A',hat:'#2B2B2B'}:{c:'#3E6B4F',hat:'#B5473C'};
-const LAND=[{need:2,cost:6000},{need:4,cost:400000},{need:6,cost:4e7}];
+const LAND=[{need:2,cost:3000},{need:4,cost:30000},{need:6,cost:150000}];
 const B={
   road:{n:'Road',cost:15,unlock:1},
   tent:{n:'Tent camp',cost:40,unlock:1,cap:6},
@@ -57,21 +58,23 @@ const B={
   garden:{n:'Garden',cost:600,unlock:5,bonus:.1},
   bus:{n:'Bus station',cost:2500,unlock:7,cap:60,bonus:.1},
   tower:{n:'Tower hotel',cost:6000,unlock:7,cap:160},
-  clock:{n:'Clock tower',cost:40000,unlock:8,cap:300,bonus:.6,unique:true}
+  clock:{n:'Clock tower',cost:40000,unlock:8,cap:300,bonus:.6,unique:true},
+  rock:{n:'Rock',cost:0,unlock:99,obst:true}
 };
 const HOTELN=['Guest house','Guest house','Inn','Inn','Hotel','Hotel','Modern hotel','Modern hotel'];
 const bName=b=>b.t==='hotel'?HOTELN[b.lv-1]:B[b.t].n;
 const inPlaza=(i,j)=>Math.abs(i-GC)<=1&&Math.abs(j-GC)<=1;
 const ring=(i,j)=>Math.max(Math.abs(i-GC),Math.abs(j-GC));
-const mult=lv=>Math.pow(1.7,lv-1);
-const upCost=b=>Math.round(B[b.t].cost*Math.pow(2.4,b.lv));
+const mult=lv=>1+.5*(lv-1);
+const upCost=b=>Math.round(B[b.t].cost*Math.pow(b.lv+1,1.6));
+const upStone=b=>b.t==='road'||b.lv<2?0:Math.min(40,Math.round((b.lv-1)*(1+B[b.t].cost/400)));      // the first upgrade needs no stone
 const ij=k=>k.split(',').map(Number);
 const nb=(i,j)=>[[i+1,j],[i-1,j],[i,j+1],[i,j-1]];
 const fdur=ms=>{const sc=Math.max(0,Math.ceil(ms/1000));if(sc<60)return sc+'s';const m=Math.max(0,Math.ceil(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?`${d}d ${h}h`:h?`${h}h ${m%60}m`:`${m}m`};
 let cDirty=false;
 /* seconds a first build takes; every level after that takes three times longer */
-const BTIME={madrasa:60,tent:10,camel:20,zamzam:20,guard:30,food:45,souq:60,hotel:90,garden:60,bus:300,tower:600,clock:3600};
-const bTime=(t,to)=>BTIME[t]*1000*Math.pow(3,to-1);
+const BTIME={rock:30,madrasa:60,tent:10,camel:20,zamzam:20,guard:30,food:45,souq:60,hotel:90,garden:60,bus:300,tower:600,clock:3600};
+const bTime=(t,to)=>BTIME[t]*1000*to*to;
 const builders=c=>2+(c.haram>=3)+(c.haram>=5)+(c.haram>=7);
 const busy=c=>Object.values(c.g).filter(b=>b.end).length;
 /* shave time off everything that is being built */
@@ -79,7 +82,7 @@ function speedUp(ms){const c=S.city;for(const k in c.g)if(c.g[k].end)c.g[k].end-
 /* Bring older saves up to date once. */
 function cfix(){
   const c=S.city;
-  if(c.v!==3){
+  if(!c.v||c.v<3){
     const old=c.v===2||Object.keys(c.g).length>0;
     if(c.v!==2){
       const g={};for(const k in c.g){const [i,j]=ij(k);g[(i+2)+','+(j+2)]=c.g[k]}
@@ -90,6 +93,12 @@ function cfix(){
     if(old){for(let i=1;i<=h;i++)c.kown[i]=1;LOOKS.forEach((l,i)=>{if(l.era<=h)c.lown[i]=1})}
     c.kis=old?(c.kis||h):1;
     c.cal={m:10,t:Date.now()};c.hajj={mina:1,muz:1,arafah:1,done:0,run:null};c.up=null;c.v=3;
+  }
+  if(c.v===3){                                   // batch 2: stone, supplies, orders, the guided first day
+    c.stone=c.stone||0;c.res=c.res||{water:0,food:0,dates:0};c.ord=[];c.convoy=0;
+    const real=Object.values(c.g).filter(b=>b.t!=='zamzam'&&b.t!=='road').length;c.tut=real?99:1;
+    if(c.up)c.up.end=Math.min(c.up.end,Date.now()+HTIME[Math.max(0,Math.min(MAXL,c.haram||1)-1)]*3600000);
+    c.v=4;
   }
   c.haram=Math.max(1,Math.min(MAXL,c.haram||1));
   return c;
@@ -126,7 +135,7 @@ function cityStats(){
   }
   const sc=c.sch||{};bonus+=.05*(sc.ar||0);hb+=.05*(sc.fq||0);   // what the scholars have learned
   const hc=Math.round(HCAP[c.haram-1]*(1+Math.min(1,hb))),p=Math.floor(Math.min(cap,hc));
-  return{p,room:Math.floor(cap),hc,rate:p*.12*(1+bonus),bonus};
+  return{p,room:Math.floor(cap),hc,rate:p*.08*(1+bonus),bonus};
 }
 function cityTick(){
   const c=cfix(),now=Date.now();let dt=(now-c.last)/1000;c.last=now;
@@ -136,12 +145,15 @@ function cityTick(){
     if(adv>0){cal.m=Math.min(11,cal.m+adv);cal.t+=adv*C_MONTH;
       if(cal.m===11){toast('🕋','Dhul Hijjah has come','It is time for Hajj');cDirty=true}}
   }
-  for(const k in c.g){const b=c.g[k];if(b.end&&now>=b.end){if(b.nw)delete b.nw;else b.lv++;delete b.end;cDirty=true}}
+  for(const k in c.g){const b=c.g[k];if(b.end&&now>=b.end){
+    if(b.t==='rock'){delete c.g[k];c.stone=(c.stone||0)+rockStone(c);cJustDone.push({k,txt:'+'+rockStone(c)+' stone'});cDirty=true;continue}
+    if(b.nw)delete b.nw;else b.lv++;delete b.end;cDirty=true;cJustDone.push({k,txt:b.lv>1?'Level '+b.lv+'!':'Finished!'})}}
   if(c.up&&now>=c.up.end&&c.haram<MAXL){
     c.haram++;c.up=null;cDirty=true;const E=ERAS[c.haram-1];
     toast('🕋',E.n+', '+E.y,'The builders have finished');
   }
   if(dt<=0)return 0;dt=Math.min(dt,28800);         // at most eight hours of visits while away
+  plusTick(c,now,dt);
   const e=cityStats().rate*dt;c.coins+=e;return e;
 }
 
@@ -170,6 +182,7 @@ const camelFig=(x,y)=>`<g fill="#B98A52" stroke="#B98A52"><path d="M${x-5} ${y-5
 const pfig=l=>`<path d="M-2.8 0Q-3.1-6.6 0-7.1Q3.1-6.6 2.8 0Z" fill="${l.c}" stroke="rgba(90,60,20,.4)" stroke-width=".5"/>`+(l.inr?`<path d="M-.8-.2V-6.6H.8V-.2Z" fill="${l.inr}"/>`:'')+`<circle cy="-8.7" r="2" fill="#D9B48F"/>`+(l.hat?`<path d="M-2.3-8.9A2.3 2.4 0 0 1 2.3-8.9Z" fill="${l.hat}"/>`:'')+(l.um?`<path d="M0-12V-5" stroke="#8A8A8A" stroke-width=".6"/><path d="M-5.2-11.6A5.2 4.4 0 0 1 5.2-11.6Z" fill="${l.um}"/>`:'');
 const pickLook=(on,i)=>i%3===0?on[0]:on[(i*7+3)%on.length];
 const DRAW={
+  rock:(x,y)=>`<ellipse cx="${x+2}" cy="${y+4}" rx="22" ry="9" fill="rgba(35,35,58,.15)"/><path d="M${x-20} ${y+2}q-2-16 12-20q10-8 20 2q10 4 6 18z" fill="#A7A3C9" stroke="#23233A" stroke-width="2" stroke-linejoin="round"/><path d="M${x-8} ${y-12}q6-4 12 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/><path d="M${x+6} ${y+6}q-2-9 8-11q7 2 6 11z" fill="#BFBCD9" stroke="#23233A" stroke-width="2" stroke-linejoin="round"/>`,
   tent:(x,y,l)=>{const s=.4+.03*l,h=14+2.5*l;
     return shd(x,y,s)+(l>=3?pyr(x-15,y+3,.2,0,11,'#fff','#E4DCCB')+pyr(x+15,y+3,.2,0,11,'#fff','#E4DCCB'):'')+pyr(x,y,s,0,h,'#FFFFFF','#E4DCCB')+`<path d="M${x} ${y-h}v-8" stroke="#8A5A34" stroke-width="1.5"/><path d="M${x} ${y-h-8}l7 2.5-7 2.5z" fill="${l>=6?'#E0A83A':'#2C7A74'}"/>`},
   camel:(x,y,l)=>{let s=`<polygon points="${dia(x,y,.86)}" fill="#DDBF86"/><polygon points="${dia(x,y,.86)}" fill="none" stroke="#A8703F" stroke-width="1.6" stroke-dasharray="2 5"/>`+pyr(x-11,y-7,.27,0,13+l,'#C98F5B','#A8703F');
@@ -269,7 +282,7 @@ function cityParts(lastKey){
     ground+=`<path d="M${x-12+hsh} ${y-4+hsh%5}h5M${x+4-hsh%4} ${y+7-hsh%6}h4M${x-3} ${y-11+hsh%3}h3" stroke="#D6BD8A" stroke-width="1.3" stroke-linecap="round" pointer-events="none"/>`;
     if(b){if(b.t==='guard'&&!b.nw)guards++;
       const art=DRAW[b.t](x,y,b.lv);if(!b.nw)lamps+=lampAt(x+(i+j)%2*8-4,y+6);
-      objs.push({d,s:`<g class="bld${k===lastKey?' new':''}" data-k="${k}">${b.end?`<g opacity="${b.nw?.45:1}">${art}</g><path d="M${x-15} ${y+6}v-24M${x+15} ${y+6}v-24M${x-15} ${y-6}h30M${x-15} ${y-16}h30" stroke="#A8703F" stroke-width="1.6" fill="none"/><rect x="${x-20}" y="${y+7}" width="40" height="13" rx="6.5" fill="#23403D"/><text class="ctime" data-e="${b.end}" x="${x}" y="${y+16.6}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${fdur(b.end-Date.now())}</text>`:art}${conn[k]?'':`<circle cx="${x+18}" cy="${y+6}" r="6" fill="#C9714A"/><path d="M${x+18} ${y+2.5}v4M${x+18} ${y+9}v.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}</g>`})}
+      objs.push({d,s:`<g class="bld${k===lastKey?' new':''}" data-k="${k}">${b.end?`<g opacity="${b.nw?.45:1}">${art}</g>${b.t==='rock'?'':`<path d="M${x-15} ${y+6}v-24M${x+15} ${y+6}v-24M${x-15} ${y-6}h30M${x-15} ${y-16}h30" stroke="#A8703F" stroke-width="1.6" fill="none"/>`}<g class="bob2"><g transform="translate(${x+(b.t==='rock'?-14:13)} ${y+2}) scale(1.35)">${pfig({c:'#F4937C',hat:'#F5C24C'})}<path d="M2.4-5l4-3" stroke="#7A4A2A" stroke-width="1.1" stroke-linecap="round"/></g></g><rect x="${x-20}" y="${y+7}" width="40" height="13" rx="6.5" fill="#23403D"/><text class="ctime" data-e="${b.end}" x="${x}" y="${y+16.6}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${fdur(b.end-Date.now())}</text>`:art}${conn[k]||b.t==='rock'?'':`<circle cx="${x+18}" cy="${y+6}" r="6" fill="#C9714A"/><path d="M${x+18} ${y+2.5}v4M${x+18} ${y+9}v.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`}</g>`})}
     else if(hsh===0)objs.push({d,s:`<g data-k="${k}">${palm(x,y)}</g>`});
   }
   if(L>=8)ground+=`<polygon points="${HPTS}" fill="#F6D77A" opacity=".22" pointer-events="none"/>`;
@@ -348,7 +361,7 @@ function bubTick(rate){
   const count=ty=>cBubs.filter(b=>b.type===ty).length;
   // coins waiting at a building
   if(Math.random()<.04&&count('coin')<3){
-    const ks=Object.keys(c.g).filter(k=>c.g[k].t!=='road'&&!c.g[k].end&&!cBubs.some(b=>b.k===k));
+    const ks=Object.keys(c.g).filter(k=>c.g[k].t!=='road'&&c.g[k].t!=='rock'&&!c.g[k].end&&!cBubs.some(b=>b.k===k));
     if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)],[i,j]=ij(k),b=c.g[k];
       cBubs.push({id:++cBubId,type:'coin',k,x:(i-j)*TW,y:(i+j-2*GC)*TH-hOf(b.t,b.lv)-4,val:Math.max(5,rate*40),exp:now+864e5});ch=true}
   }
@@ -401,7 +414,7 @@ function bubTap(id){
   if(b.type==='rug')b.done=true;else cBubs=cBubs.filter(x=>x!==b);
   c.coins+=b.val;sfx.coin();cFloat(b.x,b.y-20,'+'+fmt(b.val));
   if(b.type!=='rug'&&b.type!=='pile'){const el=$(`#cBub [data-b="${id}"]`);if(el)cFly(el.getBoundingClientRect())}
-  if(b.type==='coin')track('collect',1);
+  if(b.type==='coin'){track('collect',1);c.tutCoin=1}
   if(b.type==='help'){c.helped=(c.helped||0)+1;speedUp(60000);addXP(2);track('help',1);cityTick()}
   if(b.grp)grpHit(b);
   bubRender();cityHud();
@@ -432,10 +445,10 @@ function claimMission(id){
 
 /* ---------- screen ---------- */
 let cMoveK=null,cRmArm=null,cZoom=1,cBaseW=680,cNoClick=0,cSch=[],cSelK=null,cLast=null,cPil=[],cSig='',cRaf=0,cT=0,cWalk=[],cPaths=[];
-const hOf=(t,l)=>({road:22,tent:36+3*l,camel:34,zamzam:34+3*l,guard:44,madrasa:52,hotel:30+8*l,food:28+3*l,garden:36,souq:30+2*l,bus:28,tower:68+10*l,clock:150+5*l})[t];
+const hOf=(t,l)=>({rock:30,road:22,tent:36+3*l,camel:34,zamzam:34+3*l,guard:44,madrasa:52,hotel:30+8*l,food:28+3*l,garden:36,souq:30+2*l,bus:28,tower:68+10*l,clock:150+5*l})[t];
 const bArt=(t,l)=>`<svg viewBox="-42 ${-hOf(t,l)} 84 ${hOf(t,l)+28}">${t==='road'?`<polygon points="${dia(0,0)}" fill="#E5CFA2"/>`+roadArt(0,0,-99,-99,{'-98,-99':{t:'road'},'-100,-99':{t:'road'}},S.city.haram,true):DRAW[t](0,0,l)}</svg>`;
 const kArt=id=>`<svg viewBox="-42 -64 84 92">${kaaba(0,0,id)}</svg>`;
-const effTxt=(t,l)=>{const d=B[t],m=mult(l),a=[];if(d.cap)a.push(`Room for ${Math.round(d.cap*m)} pilgrims`);if(d.bonus)a.push(`+${Math.round(d.bonus*m*100)}% coins`);if(d.hb)a.push(`The Haram holds ${Math.round(d.hb*m*100)}% more pilgrims`);if(d.txt)a.push(d.txt);if(d.carry)a.push(`Send caravans along the old roads. They can carry ${8+2*l}`);return a.join(' · ')};
+const effTxt=(t,l)=>{const d=B[t],m=mult(l),a=[];if(d.cap)a.push(`Room for ${Math.round(d.cap*m)} pilgrims`);if(d.bonus)a.push(`+${Math.round(d.bonus*m*100)}% coins`);if(d.hb)a.push(`The Haram holds ${Math.round(d.hb*m*100)}% more pilgrims`);if(d.txt)a.push(d.txt);if(d.carry)a.push(`Send caravans along the old roads. They can carry ${10+2*l}`);return a.join(' · ')};
 
 function cityRender(){
   const p=cityParts(cLast),c=S.city,sv=$('#cSvg');cLast=null;
@@ -500,7 +513,7 @@ function cityFocus(k){
     if(e.pointerType==='mouse')drag={x:e.clientX,y:e.clientY,l:m.scrollLeft,t:m.scrollTop,moved:false};
     // press and hold a building to move it, like Clash of Clans
     const t=e.target.closest&&e.target.closest('.bld');clearTimeout(hold);
-    if(t&&!cMoveK){const k=t.dataset.k,x0=e.clientX,y0=e.clientY;hold=setTimeout(()=>{if(!S.city.g[k])return;cSelK=k;cMoveK=k;cNoClick=Date.now()+400;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}sfx.pick();citySheet()},550);
+    if(t&&!cMoveK&&S.city.g[t.dataset.k]&&S.city.g[t.dataset.k].t!=='rock'){const k=t.dataset.k,x0=e.clientX,y0=e.clientY;hold=setTimeout(()=>{if(!S.city.g[k])return;cSelK=k;cMoveK=k;cNoClick=Date.now()+400;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}sfx.pick();citySheet()},550);
       const cancel=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)clearTimeout(hold)};m.addEventListener('pointermove',cancel,{once:false});setTimeout(()=>m.removeEventListener('pointermove',cancel),600)}
   });
   m.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)drag.moved=true;if(drag.moved){m.scrollLeft=drag.l-dx;m.scrollTop=drag.t-dy}});
@@ -541,9 +554,9 @@ function cityLoop(ts){
 }
 function cityHud(){
   const c=cfix();
-  if(cDirty){cDirty=false;cityRender();citySheet();return}
+  if(cDirty){cDirty=false;cityRender();citySheet();celebrate();return}
   const s=cityStats(),d=cDay();
-  $('#cCoins').textContent=fmt(c.coins);$('#cRate').textContent='+'+(s.rate<10?s.rate.toFixed(1):fmt(s.rate))+'/s';
+  $('#cCoins').textContent=fmt(c.coins);$('#cStone').textContent=Math.floor(c.stone||0);tutTick(c);$('#cRate').textContent='+'+(s.rate<10?s.rate.toFixed(1):fmt(s.rate))+'/s';
   $('#cPil').textContent=fmt(s.p);$('#cCap').textContent='of '+fmt(s.hc);
   $$('[data-cost]',$('#cSheet')).forEach(e=>e.classList.toggle('poor',c.coins<+e.dataset.cost));
   $('#cDark').setAttribute('opacity',(d.dk*.42).toFixed(3));$('#cLamps').setAttribute('opacity',d.dk.toFixed(3));
@@ -576,7 +589,7 @@ function citySheet(){
     sh.innerHTML=`<div class="hd"><b>The Kaaba</b><small>Level ${L} of ${MAXL}</small>${X}</div>
       <div class="binfo">${kArt(kisOf(c))}<div class="tx"><b>${E.n}, ${E.y}.</b> ${E.t}<br>Room for up to ${fmt(HCAP[L-1])} pilgrims. Buildings can reach level ${Math.min(MAXL,L+1)}.${L<MAXL?`<br>Next: ${ERAS[L].n}${nx.length?', opens '+nx.join(' and '):''}.`:''}</div></div>
       ${L>=MAXL?'':c.up?`<div class="brow"><button class="btn" disabled>The builders are at work<small>Ready in <span id="cLeft">${fdur(c.up.end-Date.now())}</span></small></button></div>`
-      :`<div class="brow"><button class="btn" data-a="hup" data-cost="${HCOST[L-1]}">Travel to the ${ERAS[L].n}<small>${fmt(HCOST[L-1])} coins · takes ${fdur(HTIME[L-1]*3600000)}</small></button></div>`}`;
+      :`<div class="brow"><button class="btn${(c.stone||0)<HSTONE[L-1]?' poor':''}" data-a="hup" data-cost="${HCOST[L-1]}">Travel to the ${ERAS[L].n}<small>${fmt(HCOST[L-1])} coins · ${HSTONE[L-1]} stone · takes ${fdur(HTIME[L-1]*3600000)}</small></button></div>`}`;
   }else if(k==='K'){
     const cur=kisOf(c);
     sh.innerHTML=`<div class="hd"><b>Kiswa</b><small>the cloth of the Kaaba</small>${X}</div><div class="blist">${KIS.map((K,i)=>{const id=i+1,lock=id>L,own=c.kown[id];
@@ -586,6 +599,8 @@ function citySheet(){
       return `<button class="bcard${lock?' lock':''}${on?' on':''}" data-a="${lock||i===0?'':own?'look:'+i:'lbuy:'+i}"${!lock&&!own?` data-cost="${LPRICE[i]}"`:''}><svg viewBox="-9 -15 18 18"><g transform="scale(${l.s||1})">${pfig(l)}</g></svg><b>${l.n}</b><small>${lock?ERAS[l.era-1].n:'&nbsp;'}</small><span class="cost">${lock?'Level '+l.era:!own?fmt(LPRICE[i]):i===0?'Always':on?'Visiting':'Hidden'}</span></button>`}).join('')}</div>`;
   }else if(k==='A'){
     sh.innerHTML=`<div class="hd"><b>${L>=7?'A bus':'A caravan'} has arrived</b><small></small>${X}</div><p class="hx">Tap a tent camp or hotel to give these pilgrims a place to stay.</p>`;
+  }else if(k==='O'){
+    sh.innerHTML=orderSheet(c,X);
   }else if(k==='L'){
     const n=LAND[c.land];
     sh.innerHTML=`<div class="hd"><b>More land</b><small></small>${X}</div>
@@ -594,14 +609,19 @@ function citySheet(){
   }else{
     const [i,j]=ij(k);sel.style.display='';sel.setAttribute('points',dia((i-j)*TW,(i+j-2*GC)*TH));
     const b=c.g[k];
+    if(b&&b.t==='rock'){
+      sh.innerHTML=`<div class="hd"><b>A big rock</b><small></small>${X}</div><div class="binfo">${bArt('rock',1)}<div class="tx">Clear it to make room and get <b>${rockStone(c)} stone</b>. Stone is needed for upgrades and new eras.</div></div>
+        <div class="brow">${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:`<button class="btn" data-a="clear">Clear the rock<small>${fdur(bTime('rock',1))} · uses a builder</small></button>`}</div>`;
+      cityHud();return;
+    }
     if(b){
       const conn=cityConn()[k],road=b.t==='road',top=b.lv>=MAXL||b.t==='madrasa',gate=b.lv>L;
       sh.innerHTML=`<div class="hd"><b>${bName(b)}</b><small>${road?'':'Level '+b.lv}</small>${X}</div>
         <div class="binfo">${bArt(b.t,b.lv)}<div class="tx">${road?(conn?'This road reaches the Haram.':'<em>This road does not reach the Haram yet.</em>'):effTxt(b.t,b.lv)+(conn?'':'<br><em>No road nearby, so it works at half strength.</em>')+(top?'':`<br>Next level: ${effTxt(b.t,b.lv+1)}`)}</div></div>
-        <div class="brow">${b.t==='madrasa'&&!b.end?'<button class="btn" data-a="school">Open the madrasa</button>':''}${b.t==='camel'&&!b.nw?'<button class="btn" data-a="caravan">Send a caravan</button>':''}${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:road||top?'':gate?`<button class="btn" disabled>Upgrade<small>Needs Kaaba level ${b.lv}</small></button>`:`<button class="btn" data-a="up" data-cost="${upCost(b)}">Upgrade<small>${fmt(upCost(b))} coins · ${fdur(bTime(b.t,b.lv+1))}</small></button>`}<button class="btn sec2" data-a="mv">Move</button></div><button class="link rmlink" data-a="rm">${cRmArm===k?'Tap again to remove it for good':'Remove'}</button>`;
+        <div class="brow">${b.t==='madrasa'&&!b.end?'<button class="btn" data-a="school">Open the madrasa</button>':''}${b.t==='camel'&&!b.nw?'<button class="btn" data-a="caravan">Send a caravan</button>':''}${b.end?`<button class="btn" data-a="help">Help the builders<small>Ready in <span class="ctime" data-e="${b.end}">${fdur(b.end-Date.now())}</span></small></button>`:road||top?'':gate?`<button class="btn" disabled>Upgrade<small>Needs Kaaba level ${b.lv}</small></button>`:`<button class="btn${(c.stone||0)<upStone(b)?' poor':''}" data-a="up" data-cost="${upCost(b)}">Upgrade<small>${fmt(upCost(b))} coins${upStone(b)?' · '+upStone(b)+' stone':''} · ${fdur(bTime(b.t,b.lv+1))}</small></button>`}<button class="btn sec2" data-a="mv">Move</button></div><button class="link rmlink" data-a="rm">${cRmArm===k?'Tap again to remove it for good':'Remove'}</button>`;
     }else{
       const has=t=>Object.values(c.g).some(x=>x.t===t);
-      sh.innerHTML=`<div class="hd"><b>Build here</b><small></small>${X}</div><div class="blist">${Object.keys(B).filter(t=>!(B[t].unique&&has(t))).map(t=>{
+      sh.innerHTML=`<div class="hd"><b>Build here</b><small></small>${X}</div><div class="blist">${Object.keys(B).filter(t=>!B[t].obst&&!(B[t].unique&&has(t))).map(t=>{
         const d=B[t],lock=d.unlock>L;
         return `<button class="bcard${lock?' lock':''}" data-a="${lock?'':'b:'+t}" data-cost="${d.cost}">${bArt(t,1)}<b>${d.n}</b><small>${lock?'Kaaba level '+d.unlock:t==='road'?'links to the Haram':effTxt(t,1)}</small><span class="cost">${fmt(d.cost)}${t==='road'?'':' · '+fdur(bTime(t,1))}</span></button>`}).join('')}</div>`;
     }
@@ -614,14 +634,16 @@ function cityAct(a){
   if(a==='school'){openMadrasa();return}
   if(a==='caravan'){openCaravan();return}
   if(a==='x'){cSelK=null;cArr=0}
-  else if(a==='hup'){if(c.up||c.haram>=MAXL||!pay(HCOST[c.haram-1]))return;c.up={end:Date.now()+HTIME[c.haram-1]*3600000};sfx.win();track('city',1);toast('🕋','The builders have started','Ready in '+fdur(HTIME[c.haram-1]*3600000))}
+  else if(a==='hup'){if(c.up||c.haram>=MAXL)return;if((c.stone||0)<HSTONE[c.haram-1]){sfx.nope();toast('🪨','Not enough stone','Clear rocks on your land to get stone');return}if(!pay(HCOST[c.haram-1]))return;c.stone-=HSTONE[c.haram-1];c.up={end:Date.now()+HTIME[c.haram-1]*3600000};sfx.win();track('city',1);toast('🕋','The builders have started','Ready in '+fdur(HTIME[c.haram-1]*3600000))}
   else if(a.startsWith('kbuy:')){const id=+a.slice(5);if(id>c.haram||!pay(kPrice(id-1)))return;if(c.car)c.car.cloth=0;c.kown[id]=1;c.kis=id;sfx.win();toast('🕋','New kiswa',KIS[id-1].n)}
   else if(a.startsWith('kis:')){const id=+a.slice(4);if(!c.kown[id])return;c.kis=id;sfx.place()}
   else if(a.startsWith('lbuy:')){const i=+a.slice(5);if(LOOKS[i].era>c.haram||!pay(LPRICE[i]))return;c.lown[i]=1;c.looks[i]=true;sfx.win()}
   else if(a.startsWith('look:')){const i=+a.slice(5);c.looks[i]=c.looks[i]===false;sfx.pick()}
   else if(a==='land'){const n=LAND[c.land];if(!n||c.haram<n.need||!pay(n.cost))return;c.land++;cSelK=null;recenter=true;sfx.win();track('city',1);toast('🏜️','More land','Your city has grown')}
   else if(a==='help'){const b=c.g[k];if(!b||!b.end)return;b.end-=2000;sfx.pick();cityTick();if(cDirty)cityHud();else $$('.ctime').forEach(e=>{e.dataset.e=b.end;e.textContent=fdur(b.end-Date.now())});return}
-  else if(a==='up'){const b=c.g[k];if(b.end||b.lv>c.haram)return;if(busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}if(!pay(upCost(b)))return;b.end=Date.now()+bTime(b.t,b.lv+1);sfx.place();track('city',1)}
+  else if(a==='up'){const b=c.g[k];if(b.end||b.lv>c.haram)return;if(busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}if((c.stone||0)<upStone(b)){sfx.nope();toast('🪨','Not enough stone','Clear rocks on your land to get stone');return}if(!pay(upCost(b)))return;c.stone-=upStone(b);b.end=Date.now()+bTime(b.t,b.lv+1);sfx.place();track('city',1)}
+  else if(a==='clear'){const b=c.g[k];if(!b||b.t!=='rock'||b.end)return;if(busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}b.end=Date.now()+bTime('rock',1);sfx.place()}
+  else if(a.startsWith('ord:')){orderDo(c,+a.slice(4));save();citySheet();cityHud();return}
   else if(a==='mv'){cMoveK=k;cRmArm=null;sfx.pick();citySheet();return}
   else if(a==='mvx'){cMoveK=null;sfx.pick();citySheet();return}
   else if(a==='rm'){if(cRmArm!==k){cRmArm=k;sfx.nope();citySheet();setTimeout(()=>{if(cRmArm===k){cRmArm=null;if(cSelK===k)citySheet()}},4000);return}

@@ -6,7 +6,7 @@ const HSITE={
   arafah:{n:'Arafah',d:'Shade and water for the day of Arafah.',x:288}
 };
 const HSCAP=[40,100,250,600,1500,4000,10000,25000];
-const HSCOST=[1500,8000,40000,200000,1e6,5e6,2.5e7];
+const HSCOST=[800,2500,6000,15000,35000,80000,160000];
 const HSTAGE=[
   {s:'mina',t:'8 Dhul Hijjah · Mina',x:'The pilgrims travel to Mina and stay in tents.'},
   {s:'arafah',t:'9 Dhul Hijjah · Arafah',x:'The most important day of Hajj. The pilgrims stand and make du\'a until sunset.'},
@@ -15,7 +15,8 @@ const HSTAGE=[
   {s:'kaaba',t:'Makkah',x:'The pilgrims return to the Kaaba for tawaf.'}
 ];
 let hSel=null,hN=0;
-const hPrice=()=>Math.round(25*Math.pow(2.6,S.city.haram-1));
+const hPrice=()=>8+6*S.city.haram;
+const hBoost=()=>1+Math.min(1,(S.city.convoy||0)/100);   // pilgrims welcomed on the notice board make Hajj better
 const hMax=()=>{const h=S.city.hajj;return Math.min(HSCAP[h.mina-1],HSCAP[h.muz-1],HSCAP[h.arafah-1])};
 const hStep=m=>m>=5000?250:m>=1000?50:m>=200?10:5;
 
@@ -62,7 +63,7 @@ function hajjSheet(){
     const st=HSTAGE[h.run.st],last=h.run.st===HSTAGE.length-1;
     sh.innerHTML=`<div class="hd"><b>${st.t}</b><small>${fmt(h.run.n)} pilgrims</small></div>
       <p class="hx">${st.x}</p>
-      <div class="brow"><button class="btn" data-a="next">${last?'Finish Hajj':'Continue'}<small>${last?'+'+fmt(h.run.n*hPrice()*3)+' coins':'Step '+(h.run.st+1)+' of '+HSTAGE.length}</small></button></div>`;
+      <div class="brow"><button class="btn" data-a="next">${last?'Finish Hajj':'Continue'}<small>${last?'+'+fmt(Math.round(h.run.n*hPrice()*3*hBoost()))+' coins':'Step '+(h.run.st+1)+' of '+HSTAGE.length}</small></button></div>`;
   }else if(hSel){
     const s=HSITE[hSel],lv=h[hSel],top=lv>=MAXL,gate=lv>=L;
     sh.innerHTML=`<div class="hd"><b>${s.n}</b><small>Level ${lv}</small>${X}</div>
@@ -90,7 +91,7 @@ function hajjAct(a){
   else if(a==='next'){
     if(h.run.st<HSTAGE.length-1){h.run.st++;sfx.place()}
     else{
-      const rew=h.run.n*hPrice()*3;c.coins+=rew;h.done++;h.run=null;c.cal={m:0,t:Date.now()};
+      const rew=Math.round(h.run.n*hPrice()*3*hBoost());c.convoy=0;c.coins+=rew;h.done++;h.run=null;c.cal={m:0,t:Date.now()};
       sfx.win();addXP(40);track('city',1);toast('🕋','Hajj complete','The pilgrims thank you: +'+fmt(rew)+' coins');
     }
   }else return;
