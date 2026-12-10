@@ -267,3 +267,91 @@ body{font-family:"Fredoka",ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;b
 .svrew span.b{background:#F5C24C}
 .svrew .coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE9A8,#E0A83A 60%,#B67F1D);display:inline-block}
 .svfact{font-size:13px}
+
+/* next goal card + build limits */
+.cgoal{position:absolute;left:10px;top:52px;z-index:2;max-width:min(250px,calc(100% - 90px));display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:16px;background:#FFF7EA;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A;text-align:left;color:#23233A}
+.cgoal:active{transform:translateY(2px);box-shadow:0 1px 0 #23233A}
+.cgoal .gi,.grow .gi{width:38px;height:38px;flex:none;border-radius:12px;background:#F5E6C8;display:grid;place-items:center;overflow:hidden}
+.cgoal .gi svg,.grow .gi svg{width:58px;height:58px;flex:none;margin-top:-4px}
+.cgoal .gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cgoal .gt small{font-size:10px;font-weight:700;color:#6E7FD6;text-transform:uppercase;letter-spacing:.04em}
+.cgoal .gt b{font-size:13px;font-weight:700;line-height:1.15}
+.gbar{display:block;height:6px;border-radius:4px;background:#E6DCC8;border:1.5px solid #23233A;overflow:hidden}
+.gbar i{display:block;height:100%;background:#F5C24C}
+.cgoal em{font-style:normal;font-weight:700;font-size:13px;background:#F5C24C;border:2px solid #23233A;border-radius:10px;padding:2px 6px}
+.glist{display:flex;flex-direction:column;gap:8px;padding:4px 14px 12px;max-height:42vh;overflow-y:auto}
+.grow{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:#FFF7EA;border:2px solid #23233A}
+.grow .gt{flex:1;display:flex;flex-direction:column}
+.grow .gt b{font-size:14px;font-weight:700}
+.grow .gt small{font-size:12px;color:#5A5C76}
+.grow.done{opacity:.6;background:#EEF3E2}
+.grow .gok{font-style:normal;width:30px;height:30px;border-radius:50%;background:#8CC26B;border:2px solid #23233A;display:grid;place-items:center;font-weight:700}
+.bcard{position:relative}
+.bcard .bnum{position:absolute;top:4px;right:4px;font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:8px;background:#FFF7EA;border:1.5px solid #23233A;color:#23233A}
+.bcard .bnum.full{background:#D9DAE8}
+
+/* story quests: talking characters */
+.cgoal .gi.face{background:none;border-radius:50%;border:2px solid #23233A;overflow:hidden}
+.cgoal .gi.face svg{width:38px;height:38px;margin:0}
+.cgoal.claim em{background:#F4937C;animation:svPulse 1.4s ease-in-out infinite}
+.ctalk{position:absolute;inset:0;z-index:6;pointer-events:none}
+.tkchar{position:absolute;left:10px;bottom:22px;width:124px;height:124px;border-radius:50%;border:3.5px solid #23233A;box-shadow:0 6px 0 #23233A;overflow:hidden;background:#fff;pointer-events:auto;animation:tkInL .55s cubic-bezier(.2,1.35,.4,1)}
+.tkchar svg{width:100%;height:100%;display:block}
+.tkname{position:absolute;left:30px;bottom:8px;min-width:84px;text-align:center;padding:3px 10px;border-radius:12px;background:#F4937C;border:2.5px solid #23233A;font-weight:700;font-size:14px;color:#23233A;animation:tkInL .55s cubic-bezier(.2,1.35,.4,1)}
+.ctalk.r .tkchar{left:auto;right:10px;animation-name:tkInR}
+.ctalk.r .tkname{left:auto;right:30px;animation-name:tkInR}
+@keyframes tkInL{from{transform:translate(-180px,140px) rotate(-30deg)}}
+@keyframes tkInR{from{transform:translate(180px,140px) rotate(30deg)}}
+.ctalk.out .tkchar,.ctalk.out .tkname{animation:tkOutL .3s ease-in forwards}
+.ctalk.r.out .tkchar,.ctalk.r.out .tkname{animation-name:tkOutR}
+@keyframes tkOutL{to{transform:translate(-180px,140px) rotate(-30deg)}}
+@keyframes tkOutR{to{transform:translate(180px,140px) rotate(30deg)}}
+.tkbub{position:absolute;left:14px;right:14px;bottom:176px;padding:14px 16px 12px;background:#fff;border:3px solid #23233A;border-radius:28px;box-shadow:0 5px 0 #23233A;pointer-events:auto;transform-origin:18% 115%;animation:tkPop .4s .18s cubic-bezier(.2,1.5,.4,1) backwards}
+.ctalk.r .tkbub{transform-origin:82% 115%}
+.ctalk.out .tkbub{animation:tkGone .2s ease-in forwards}
+@keyframes tkPop{from{transform:scale(.2)}}
+@keyframes tkGone{to{transform:scale(.2)}}
+.tktail{position:absolute;left:46px;bottom:-29px;width:40px;height:32px}
+.ctalk.r .tktail{left:auto;right:46px;transform:scaleX(-1)}
+.tkbub>b{display:block;font-size:17px;font-weight:700;color:#23233A}
+.tkbub>b small{font-size:12px;font-weight:600;color:#6E7FD6;margin-left:6px}
+.tkbub p{margin:4px 0 10px;font-size:16px;font-weight:500;line-height:1.35;color:#23233A}
+.tkbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tkbtns .sec2{background:#FFF7EA}
+.tksay{margin-left:auto;width:38px;height:38px;border-radius:12px;background:#F5C24C;border:2px solid #23233A;display:grid;place-items:center}
+.tksay svg{width:20px;height:20px}
+.qwalk{animation:qWalk 9s ease-in-out infinite alternate}
+@keyframes qWalk{0%{transform:translate(0,0)}45%,55%{transform:translate(40px,0)}100%{transform:translate(12px,6px)}}
+.qbob{animation:qBob 1.2s ease-in-out infinite alternate}
+@keyframes qBob{from{translate:0 0}to{translate:0 -4px}}
+.qglow{animation:noorGlow 2s ease-in-out infinite}
+
+/* animated character portraits (faces are blank on purpose) */
+.pf *{transform-box:view-box}
+.pf-breathe{animation:pfBreathe 3.2s ease-in-out infinite}
+@keyframes pfBreathe{50%{transform:translateY(-1.8px)}}
+.pf-head{transform-origin:50px 66px;animation:pfTilt 5s ease-in-out infinite}
+@keyframes pfTilt{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.pf-sway{transform-origin:63px 64px;animation:pfSway 2.8s ease-in-out infinite}
+@keyframes pfSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+.pf-wave{animation:pfWave 2.4s linear infinite}
+@keyframes pfWave{to{transform:translateX(-20px)}}
+.pf-drop{animation:pfDrop 2.4s ease-in infinite;opacity:0}
+@keyframes pfDrop{0%{transform:translateY(-8px);opacity:0}25%{opacity:1}100%{transform:translateY(40px);opacity:0}}
+.pf-jug{transform-origin:74px 98px;animation:pfJug 3.6s ease-in-out infinite}
+@keyframes pfJug{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+.pf-camel{animation:pfCamel 14s linear infinite}
+@keyframes pfCamel{from{transform:translateX(-15px)}to{transform:translateX(118px)}}
+.pf-sun{transform-origin:78px 28px;animation:pfPulse 3s ease-in-out infinite}
+.pf-pulse{transform-origin:50px 52px;animation:pfPulse 2.4s ease-in-out infinite}
+@keyframes pfPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.pf-spin{transform-origin:50px 52px;animation:pfSpin 16s linear infinite}
+@keyframes pfSpin{to{transform:rotate(360deg)}}
+.pf-twinkle{transform-box:fill-box;transform-origin:center;animation:pfTw 2s ease-in-out infinite}
+@keyframes pfTw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+.pf-tap{transform-origin:81px 98px;animation:pfTap 1.8s ease-in-out infinite}
+@keyframes pfTap{0%,55%,100%{transform:rotate(0)}70%{transform:rotate(-22deg)}82%{transform:rotate(5deg)}}
+.pf-page{transform-origin:50px 93px;animation:pfPage 4.5s ease-in-out infinite}
+@keyframes pfPage{0%,30%{transform:scaleX(1)}50%,80%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+.cgoal .gi.face{background:#fff}
+@media (prefers-reduced-motion:reduce){.pf *{animation:none!important}}

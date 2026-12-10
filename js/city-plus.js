@@ -82,6 +82,7 @@ function guideShow(text,k,sticky){
   clearTimeout(gHideT);if(!sticky)gHideT=setTimeout(()=>{g.hidden=true;hi.innerHTML=''},7000);
 }
 function tutTick(c){
+  if(qHoldTut(c)){$('#cGuide').hidden=true;$('#cGuideHi').innerHTML='';$('#cHint').hidden=true;return}
   if(!c.tut||c.tut>=TUT.length){if(c.tut&&c.tut<99){c.tut=99}$('#cHint').hidden=false;return}
   $('#cHint').hidden=true;
   if(TUT[c.tut].done(c)){
@@ -117,6 +118,65 @@ function hintShow(){
 }
 $('#cHint').onclick=hintShow;
 $('#cGuideSay').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('#cGuideTx').textContent);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+
+/* ---------- era goals: always one clear next thing to do ---------- */
+function goalItems(c){
+  const L=c.haram,it=[],fin=t=>Object.values(c.g).filter(b=>b.t===t&&!b.nw).length;
+  Object.keys(B).filter(t=>t!=='road'&&!B[t].obst&&B[t].unlock<=L).sort((a,b)=>B[a].cost-B[b].cost).forEach(t=>{
+    const lim=bLim(t,L);if(lim<1)return;
+    it.push({id:'b:'+t,t,txt:lim===1?`Build a ${B[t].n}`:`Build ${lim} ${B[t].n}s`,n:Math.min(lim,fin(t)),of:lim});
+  });
+  if(L<MAXL){
+    const up=Object.values(c.g).filter(b=>b.t!=='road'&&!B[b.t].obst&&b.lv>L).length;
+    it.push({id:'u',t:'tent',txt:`Upgrade 3 buildings to level ${L+1}`,n:Math.min(3,up),of:3});
+    it.push({id:'e',t:'H',txt:`Travel to the ${ERAS[L].n}`,n:0,of:1,sub:c.up?'The builders are at work on the Kaaba':`${fmt(HCOST[L-1])} coins · ${HSTONE[L-1]} stone`});
+  }
+  it.forEach(x=>x.done=x.n>=x.of);
+  return it;
+}
+const goalRew=c=>Math.max(50,Math.round(HCOST[c.haram-1>=HCOST.length?HCOST.length-1:c.haram-1]*.03/10)*10);
+const goalIco=x=>x.t==='H'?kArt(kisOf(S.city)):bArt(x.t,1);
+let gSig='';
+function goalTick(c){
+  const el=$('#cGoal');if(!el)return;
+  const its=goalItems(c),L=c.haram;
+  if(!c.gdone||qCur(c)){c.gdone=c.gdone||{};its.forEach(x=>{if(x.done)c.gdone[L+':'+x.id]=1})}      // goals reached in an old save or during the story quests count, without a reward      // goals already reached in an old save count, without a reward
+  for(const x of its)if(x.done&&!c.gdone[L+':'+x.id]){
+    c.gdone[L+':'+x.id]=1;const r=goalRew(c);c.coins+=r;c.stone=(c.stone||0)+2;sfx.win();
+    toast('⭐','Goal done!',`${x.txt}: +${fmt(r)} coins, +2 stone`);save();
+  }
+  if(questCard(c,el)){gSig='';return}
+  el.classList.remove('claim');
+  const hide=(c.tut&&c.tut<99)||!!cMoveK,nx=its.find(x=>!x.done),dn=its.filter(x=>x.done).length;
+  if(hide||!nx){el.hidden=true;gSig='';questWalker(c,'','');return}
+  questWalker(c,goalLine(c,nx).who,'!');
+  const sig=[nx.id,nx.n,dn,its.length,c.kis].join('|');el.hidden=false;if(sig===gSig)return;gSig=sig;
+  el.innerHTML=`<span class="gi face">${face(goalLine(c,nx).who)}</span><span class="gt"><small>Goal ${dn+1} of ${its.length}</small><b>${nx.txt}</b><i class="gbar"><i style="width:${Math.round(100*nx.n/nx.of)}%"></i></i></span>${nx.of>1?`<em>${nx.n}/${nx.of}</em>`:''}`;
+}
+function goalSheet(c,X){
+  const its=goalItems(c),dn=its.filter(x=>x.done).length,E=ERAS[c.haram-1];
+  return `<div class="hd"><b>Goals: ${E.n}</b><small>${dn} of ${its.length} done</small>${X}</div><p class="hx">Each goal gives ${fmt(goalRew(c))} coins and 2 stone.</p><div class="glist">${its.map(x=>`<div class="grow${x.done?' done':''}"><span class="gi">${goalIco(x)}</span><span class="gt"><b>${x.txt}</b><small>${x.done?'Done':x.sub||(x.of>1?x.n+' of '+x.of:'')}</small></span>${x.done?'<i class="gok">✓</i>':`<button class="btn sm" data-a="goal:${x.id}">Go</button>`}</div>`).join('')}</div>`;
+}
+function goalFree(c){
+  const R=3+c.land,ok=[];
+  for(let i=GC-R;i<=GC+R;i++)for(let j=GC-R;j<=GC+R;j++){const k=i+','+j;if(c.g[k]||inPlaza(i,j))continue;
+    const road=nb(i,j).some(([a,b])=>{const n=c.g[a+','+b];return n&&n.t==='road'})||nb(i,j).some(([a,b])=>inPlaza(a,b));
+    ok.push({k,s:(road?0:100)+Math.hypot(i-GC,j-GC)})}
+  ok.sort((a,b)=>a.s-b.s);return ok.length?ok[0].k:null;
+}
+function goalGo(c,id){
+  sfx.pick();
+  if(id==='e'){cSelK='H';citySheet();cityFocus('H');return}
+  if(id==='u'){
+    const k=Object.keys(c.g).filter(k=>{const b=c.g[k];return b.t!=='road'&&!B[b.t].obst&&!b.end&&b.lv<=c.haram&&b.lv<MAXL&&b.t!=='madrasa'}).sort((a,b)=>c.g[a].lv-c.g[b].lv)[0];
+    if(!k){toast('🔨','Nothing to upgrade right now','Wait for the builders to finish');return}
+    cSelK=k;citySheet();cityFocus(k);guideShow(`Upgrade your ${bName(c.g[k])}.`,k,false);return;
+  }
+  const t=id.slice(2),k=goalFree(c);
+  if(!k){toast('🏜️','No free sand','Buy more land from the Era sheet, or move a building');return}
+  cSelK=k;citySheet();cityFocus(k);guideShow(`Build a ${B[t].n} here. It works best next to a road.`,k,false);
+}
+$('#cGoal').onclick=()=>{sfx.pick();openTalk()};
 
 /* ---------- finishing feels good ---------- */
 let cJustDone=[];

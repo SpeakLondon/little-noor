@@ -1,7 +1,7 @@
 // Offline cache for Little Noor
-const CACHE = 'little-noor-v20';
+const CACHE = 'little-noor-v24';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './css/sticker.css', './css/caravan.css', './css/story.css',
-  './js/core.js', './js/city.js', './js/city-plus.js', './js/hajj.js', './js/madrasa.js', './js/caravan.js', './js/cv-ride.js', './js/cv-trade.js', './js/cv-map.js', './js/story.js', './js/life.js', './js/serve.js', './js/boot.js'];
+  './js/core.js', './js/city.js', './js/city-plus.js', './js/hajj.js', './js/madrasa.js', './js/caravan.js', './js/cv-ride.js', './js/cv-trade.js', './js/cv-map.js', './js/story.js', './js/life.js', './js/serve.js','./js/quest.js', './js/boot.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

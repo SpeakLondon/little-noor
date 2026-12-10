@@ -61,6 +61,12 @@ const B={
   clock:{n:'Clock tower',cost:40000,unlock:8,cap:300,bonus:.6,unique:true},
   rock:{n:'Rock',cost:0,unlock:99,obst:true}
 };
+// how many of each building the city may have, per Kaaba level (roads are free to place)
+const LIM={tent:[4,6,8,10,12,14,16,18],zamzam:[1,2,2,3,3,4,4,5],guard:[0,1,2,2,3,3,4,4],food:[0,1,2,2,3,3,4,4],souq:[0,0,1,2,2,3,3,4],
+  hotel:[0,0,0,2,3,4,5,6],garden:[0,0,0,0,1,2,2,3],bus:[0,0,0,0,0,0,1,2],tower:[0,0,0,0,0,0,1,2]};
+const bLim=(t,L)=>t==='road'?1e9:B[t].unique?1:LIM[t]?LIM[t][Math.min(MAXL,L)-1]:1e9;
+const bCount=(c,t)=>Object.values(c.g).filter(b=>b.t===t).length;
+const limNext=(t,L)=>{for(let l=L+1;l<=MAXL;l++)if(bLim(t,l)>bLim(t,L))return l;return 0};
 const HOTELN=['Guest house','Guest house','Inn','Inn','Hotel','Hotel','Modern hotel','Modern hotel'];
 const bName=b=>b.t==='hotel'?HOTELN[b.lv-1]:B[b.t].n;
 const inPlaza=(i,j)=>Math.abs(i-GC)<=1&&Math.abs(j-GC)<=1;
@@ -558,7 +564,7 @@ function cityHud(){
   if(cDirty){cDirty=false;cityRender();citySheet();celebrate();return}
   const s=cityStats(),d=cDay();
   const sb=$('#cServe');if(sb){const r=svReady();sb.classList.toggle('ready',r);sb.querySelector('small').innerHTML=r?'Pilgrims are coming':'Helpers rest · '+fdur(svS().rest-Date.now())}
-  $('#cCoins').textContent=fmt(c.coins);$('#cStone').textContent=Math.floor(c.stone||0);tutTick(c);$('#cRate').textContent='+'+(s.rate<10?s.rate.toFixed(1):fmt(s.rate))+'/s';
+  $('#cCoins').textContent=fmt(c.coins);$('#cStone').textContent=Math.floor(c.stone||0);tutTick(c);goalTick(c);$('#cRate').textContent='+'+(s.rate<10?s.rate.toFixed(1):fmt(s.rate))+'/s';
   $('#cPil').textContent=fmt(s.p);$('#cCap').textContent='of '+fmt(s.hc);
   const freeB=busy(c)<builders(c);
   $$('[data-cost],[data-stone],[data-builder]',$('#cSheet')).forEach(e=>e.classList.toggle('poor',c.coins<+(e.dataset.cost||0)||(c.stone||0)<+(e.dataset.stone||0)||(e.dataset.builder&&!freeB)));
@@ -606,6 +612,8 @@ function citySheet(){
     sh.innerHTML=`<div class="hd"><b>${L>=7?'A bus':'A caravan'} has arrived</b><small></small>${X}</div><p class="hx">Tap a tent camp or hotel to give these pilgrims a place to stay.</p>`;
   }else if(k==='O'){
     sh.innerHTML=orderSheet(c,X);
+  }else if(k==='G'){
+    sh.innerHTML=goalSheet(c,X);
   }else if(k==='L'){
     const n=LAND[c.land];
     sh.innerHTML=`<div class="hd"><b>More land</b><small></small>${X}</div>
@@ -627,8 +635,9 @@ function citySheet(){
     }else{
       const has=t=>Object.values(c.g).some(x=>x.t===t);
       sh.innerHTML=`<div class="hd"><b>Build here</b><small></small>${X}</div><div class="blist">${Object.keys(B).filter(t=>!B[t].obst&&!(B[t].unique&&has(t))).map(t=>{
-        const d=B[t],lock=d.unlock>L;
-        return `<button class="bcard${lock?' lock':''}" data-a="${lock?'':'b:'+t}" data-cost="${d.cost}"${t==='road'?'':' data-builder="1"'}>${bArt(t,1)}<b>${d.n}</b><small>${lock?'Kaaba level '+d.unlock:t==='road'?'links to the Haram':effTxt(t,1)}</small><span class="cost">${fmt(d.cost)}${t==='road'?'':' · '+fdur(bTime(t,1))}</span></button>`}).join('')}</div>`;
+        const d=B[t],lock=d.unlock>L,n=bCount(c,t),lim=bLim(t,L),full=!lock&&t!=='road'&&n>=lim,nx=full?limNext(t,L):0;
+        const tag=t==='road'||lock||d.unique?'':`<i class="bnum${full?' full':''}">${n}/${lim}</i>`;
+        return `<button class="bcard${lock||full?' lock':''}" data-a="${lock||full?'':'b:'+t}" data-cost="${d.cost}"${t==='road'?'':' data-builder="1"'}>${tag}${bArt(t,1)}<b>${d.n}</b><small>${lock?'Kaaba level '+d.unlock:full?`All ${lim} built.${nx?' Kaaba level '+nx+' allows more.':''}`:t==='road'?'links to the Haram':effTxt(t,1)}</small><span class="cost">${full?'Full':fmt(d.cost)+(t==='road'?'':' · '+fdur(bTime(t,1)))}</span></button>`}).join('')}</div>`;
     }
   }
   cityHud();
@@ -648,12 +657,13 @@ function cityAct(a){
   else if(a==='help'){const b=c.g[k];if(!b||!b.end)return;b.end-=2000;sfx.pick();cityTick();if(cDirty)cityHud();else $$('.ctime').forEach(e=>{e.dataset.e=b.end;e.textContent=fdur(b.end-Date.now())});return}
   else if(a==='up'){const b=c.g[k];if(b.end||b.lv>c.haram)return;if(busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}if((c.stone||0)<upStone(b)){sfx.nope();toast('🪨','Not enough stone','Clear rocks on your land to get stone');return}if(!pay(upCost(b)))return;c.stone-=upStone(b);b.end=Date.now()+bTime(b.t,b.lv+1);sfx.place();track('city',1)}
   else if(a==='clear'){const b=c.g[k];if(!b||b.t!=='rock'||b.end)return;if(busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}b.end=Date.now()+bTime('rock',1);sfx.place()}
+  else if(a.startsWith('goal:')){goalGo(c,a.slice(5));return}
   else if(a.startsWith('ord:')){orderDo(c,+a.slice(4));save();citySheet();cityHud();return}
   else if(a==='mv'){cMoveK=k;cRmArm=null;sfx.pick();citySheet();return}
   else if(a==='mvx'){cMoveK=null;sfx.pick();citySheet();return}
   else if(a==='rm'){if(cRmArm!==k){cRmArm=k;sfx.nope();citySheet();setTimeout(()=>{if(cRmArm===k){cRmArm=null;if(cSelK===k)citySheet()}},4000);return}
     const b=c.g[k];c.coins+=Math.round(B[b.t].cost*.4);delete c.g[k];cRmArm=null;cSelK=null;sfx.pick()}
-  else if(a.startsWith('b:')){const t=a.slice(2);if(B[t].unlock>c.haram)return;if(t!=='road'&&busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}if(!pay(B[t].cost))return;c.g[k]=t==='road'?{t,lv:1}:{t,lv:1,nw:1,end:Date.now()+bTime(t,1)};cLast=k;sfx.place();track('city',1)}
+  else if(a.startsWith('b:')){const t=a.slice(2);if(B[t].unlock>c.haram)return;if(bCount(c,t)>=bLim(t,c.haram)){sfx.nope();toast('🏗️','No room for more yet','A higher Kaaba level allows more');return}if(t!=='road'&&busy(c)>=builders(c)){sfx.nope();toast('🔨','All builders are busy','Wait until one is free');return}if(!pay(B[t].cost))return;c.g[k]=t==='road'?{t,lv:1}:{t,lv:1,nw:1,end:Date.now()+bTime(t,1)};cLast=k;sfx.place();track('city',1)}
   else return;
   save();cityRender();citySheet();checkBadges();
   if(recenter)cityCenter();

@@ -3,7 +3,7 @@
 backupSave();touchStreak();ensureDaily();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const awayMs=Date.now()-S.city.last,awayCoins=cityTick();
-if(storyFirst())openStory(0);else openCity();
+openCity();      // new players meet Noor in the city; the story is told through quests
 checkBadges();
 if(awayMs>120000&&awayCoins>=1)toast('🕋','Welcome back!','Pilgrims visited while you were away: +'+fmt(awayCoins)+' coins');
 setInterval(()=>{cityTick();if($('#city').classList.contains('active'))cityHud();else if($('#hajj').classList.contains('active'))hajjHud();else if($('#serve').classList.contains('active'))svHud()},1000);

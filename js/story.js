@@ -168,21 +168,26 @@ const CHS=[
 ];
 
 /* ---------- the story screen ---------- */
-let stCh=0,stI=0;
+let stCh=0,stI=0,stC=null,stAfter=null;
 function openStory(ch){
   leave();cur={game:'story'};const st=stS();
-  stCh=ch==null?Math.min(st.done,CHS.length-1):ch;stI=0;show('story');stRender();cleanup=save;
+  stCh=ch==null?Math.min(st.done,CHS.length-1):ch;stC=CHS[stCh];stAfter=null;stI=0;show('story');stRender();cleanup=save;
 }
+/* a short memory played from the city (story quests); after() runs back in the city */
+function openMoment(title,steps,after){
+  leave();cur={game:'story'};stC={t:title,steps,moment:true};stAfter=after||null;stI=0;show('story');stRender();cleanup=save;
+}
+function momentEnd(){const f=stAfter;stAfter=null;stC=null;openCity();if(f)f()}
 function stRender(){
-  const C=CHS[stCh],s=C.steps[stI],last=stI===C.steps.length-1,sc=$('#stScene');
-  $('#stCh').textContent=`Chapter ${stCh+1} · ${C.t}`;
+  const C=stC,s=C.steps[stI],last=stI===C.steps.length-1,sc=$('#stScene');
+  $('#stCh').textContent=C.moment?`A memory · ${C.t}`:`Chapter ${stCh+1} · ${C.t}`;
   $('#stDots').innerHTML=C.steps.map((_,i)=>`<i class="${i<stI?'d':i===stI?'on':''}"></i>`).join('');
-  $('#stCard').innerHTML=`<div class="st-body">${s.ar?`<p class="st-ar ar">${s.ar}</p>`:''}<p class="st-tx" id="stTx">${s.tx}</p></div><button class="btn" id="stNext"${s.play?' disabled':''}>${last?(stCh===CHS.length-1?'Start building Makkah':'Next chapter'):'Next'}</button>`;
+  $('#stCard').innerHTML=`<div class="st-body">${s.ar?`<p class="st-ar ar">${s.ar}</p>`:''}<p class="st-tx" id="stTx">${s.tx}</p></div><button class="btn" id="stNext"${s.play?' disabled':''}>${last?C.moment?'Back to my city':(stCh===CHS.length-1?'Start building Makkah':'Next chapter'):'Next'}</button>`;
   sc.onclick=null;
   const ui={done:()=>{if(s.done)$('#stTx').innerHTML=s.done;$('#stNext').disabled=false},text:t=>{$('#stTx').innerHTML=t}};
   if(s.play)PLAY[s.play](sc,ui);else sc.innerHTML=SC[s.sc](s);
   say(s.tx);
-  $('#stNext').onclick=()=>{sfx.pick();if(stI<C.steps.length-1){stI++;stRender()}else stChapterDone()};
+  $('#stNext').onclick=()=>{sfx.pick();if(stI<C.steps.length-1){stI++;stRender()}else if(C.moment)momentEnd();else stChapterDone()};
   $('#stCard .st-body').scrollTop=0;
 }
 function stChapterDone(){
@@ -193,7 +198,7 @@ function stChapterDone(){
     if(stCh===1){S.city.coins+=300;addXP(30);toast('🕋','Chapter 2 complete','+300 coins to start building')}
     save();
   }
-  if(stCh<CHS.length-1){stCh++;stI=0;stRender()}else{openCity();checkBadges()}
+  if(stCh<CHS.length-1){stCh++;stC=CHS[stCh];stI=0;stRender()}else{openCity();checkBadges()}
 }
 /* the story on the star page, to replay it */
 function storyHome(){
@@ -205,4 +210,4 @@ function storyHome(){
 }
 /* a brand new player starts with the story */
 const storyFirst=()=>!S.story&&S.xp===0&&!Object.keys(S.city.g).length;
-$('#stSkip').onclick=()=>{sfx.pick();stS();save();openCity()};
+$('#stSkip').onclick=()=>{sfx.pick();if(stC&&stC.moment){momentEnd();return}stS();save();openCity()};
