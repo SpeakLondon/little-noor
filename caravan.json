@@ -1,0 +1,14 @@
+{
+  "name": "Little Noor Caravan",
+  "short_name": "Caravan",
+  "description": "Lead a camel caravan along the old roads of Arabia",
+  "start_url": "./caravan.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4E9D8",
+  "theme_color": "#6E7FD6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

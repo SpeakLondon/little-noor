@@ -13,7 +13,7 @@ const newState=()=>({sound:true,nature:true,labels:true,voice:false,animals:true
   xp:0,badges:{},streak:{last:'',n:0,best:0},daily:null,
   city:{coins:120,haram:1,g:{},last:Date.now()}});
 /* Saving: a version number, three rolling backups, and a save that cannot be read is never overwritten */
-const KEY='littleNoor',SAVE_V=2;
+const KEY=window.LN_KEY||'littleNoor',SAVE_V=2;      // the stand-alone caravan game keeps its own save
 const readSave=r=>{try{const v=r&&JSON.parse(r);return v&&typeof v==='object'&&v.city&&v.city.g?v:null}catch(e){return null}};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
@@ -200,6 +200,7 @@ const modal=$('#modal'),holdBtn=$('#holdBtn');let holdT=null;
 function openGate(){$('#gate').hidden=false;$('#settings').hidden=true;modal.classList.add('on')}
 function closeModal(){modal.classList.remove('on');stopHold();renderHome()}
 function stopHold(){clearTimeout(holdT);holdT=null;holdBtn.classList.remove('go')}
+if(holdBtn){                                     // the settings panel only exists in the main game
 holdBtn.addEventListener('pointerdown',e=>{
   e.preventDefault();holdBtn.classList.add('go');
   holdT=setTimeout(()=>{stopHold();$('#gate').hidden=true;$('#settings').hidden=false;
@@ -225,3 +226,4 @@ $('#resetBtn').onclick=()=>{
   const keep={sound:S.sound,labels:S.labels,voice:S.voice,animals:S.animals};
   S=Object.assign(newState(),keep);touchStreak();ensureDaily();save();$('#resetBtn').textContent='Progress reset';
 };
+}

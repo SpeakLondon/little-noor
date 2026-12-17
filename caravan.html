@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#6E7FD6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Little Noor Caravan</title>
+<link rel="manifest" href="caravan.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="css/base.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/sticker.css">
+<link rel="stylesheet" href="css/caravan.css">
+<style>
+.cvsolo{padding:14px 16px 0;display:flex;flex-direction:column;gap:10px}
+.cvsolo .svrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:#FFF7EA;border:2.5px solid #23233A;box-shadow:0 3px 0 #23233A}
+.cvsolo .svic{width:44px;height:44px;flex:none;border-radius:14px;background:#F5E6C8;display:grid;place-items:center;font-size:22px}
+.cvsolo .svic svg{width:40px;height:34px}
+.cvsolo .svtx{flex:1;display:flex;flex-direction:column}
+.cvsolo .svtx b{font-size:16px;font-weight:700;color:#23233A}
+.cvsolo .svtx small{font-size:13px;color:#5A5C76}
+.cvsolo em{font-style:normal;font-weight:700;color:#2C7A74}
+#caravan .mbody{padding-top:12px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="caravan" class="screen active">
+    <header class="chud">
+      <button class="iconbtn" id="cvBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="pill"><b id="cvTitle" style="font-size:15px">Caravans</b></div>
+      <div class="pill"><i class="coin"></i><b id="cvCoins">0</b></div>
+    </header>
+    <div class="cvsolo" id="cvSolo"></div>
+    <div class="mbody" id="cvBody"></div>
+  </section>
+  <div class="toast" id="toast"><span></span><div><b></b><small></small></div></div>
+</div>
+<script>window.LN_KEY='littleNoorCaravan'</script>
+<script src="js/core.js"></script>
+<script src="js/caravan.js"></script>
+<script src="js/cv-ride.js"></script>
+<script src="js/cv-trade.js"></script>
+<script src="js/cv-map.js"></script>
+<script src="js/cv-solo.js"></script>
+</body>
+</html>
